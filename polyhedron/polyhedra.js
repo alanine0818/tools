@@ -167,6 +167,12 @@
     const n = vertices.length;
     const EPS = 1e-6;
     const found = new Map();
+    const interior = average(
+      vertices,
+      vertices.map(function (_, index) {
+        return index;
+      })
+    );
 
     for (let i = 0; i < n - 2; i++) {
       for (let j = i + 1; j < n - 1; j++) {
@@ -212,7 +218,7 @@
           }
 
           let center = average(vertices, indices);
-          if (dot(normal, center) < 0) {
+          if (dot(normal, sub(center, interior)) < 0) {
             normal = mul(normal, -1);
           }
 
@@ -245,10 +251,160 @@
     };
   }
 
-  function ring(count, radius, y, phase) {
+  function normalizeIndividual(vertices) {
+    return vertices.map(function (point) {
+      const r = Math.hypot(point[0], point[1], point[2]);
+      return [point[0] / r, point[1] / r, point[2] / r];
+    });
+  }
+
+  function rotateAroundAxis(point, axis, angle) {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const crossValue = cross(axis, vec(point[0], point[1], point[2]));
+    const projection = dot(axis, vec(point[0], point[1], point[2]));
+
+    return [
+      point[0] * cos + crossValue.x * sin +
+        axis.x * projection * (1 - cos),
+      point[1] * cos + crossValue.y * sin +
+        axis.y * projection * (1 - cos),
+      point[2] * cos + crossValue.z * sin +
+        axis.z * projection * (1 - cos)
+    ];
+  }
+
+  function alignAxisToZ(vertices, sourceAxis) {
+    const axis = unit(sourceAxis);
+    const target = vec(0, 0, 1);
+    const alignment = Math.max(-1, Math.min(1, dot(axis, target)));
+
+    if (alignment > 1 - 1e-10) {
+      return vertices;
+    }
+
+    let rotationAxis;
+    let angle;
+
+    if (alignment < -1 + 1e-10) {
+      rotationAxis = vec(1, 0, 0);
+      angle = Math.PI;
+    } else {
+      rotationAxis = unit(cross(axis, target));
+      angle = Math.acos(alignment);
+    }
+
+    return vertices.map(function (point) {
+      return rotateAroundAxis(point, rotationAxis, angle);
+    });
+  }
+
+  function isSymmetryAxis(points, axis, order) {
+    const angle = TAU / order;
+    const tolerance = 2e-4;
+
+    for (let i = 0; i < points.length; i++) {
+      const rotated = rotateAroundAxis(
+        [points[i].x, points[i].y, points[i].z],
+        axis,
+        angle
+      );
+      let matched = false;
+
+      for (let j = 0; j < points.length; j++) {
+        const dx = rotated[0] - points[j].x;
+        const dy = rotated[1] - points[j].y;
+        const dz = rotated[2] - points[j].z;
+
+        if (dx * dx + dy * dy + dz * dz < tolerance * tolerance) {
+          matched = true;
+          break;
+        }
+      }
+
+      if (!matched) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /*
+   * Find the highest-order proper rotation axis of a small vertex set.
+   * Candidate axes pass through a vertex, a face center, an edge midpoint,
+   * or a face normal (needed for planar figures).
+   */
+  function findPrincipalAxis(vertices) {
+    const base = buildPolyhedron(vertices);
+    const points = base.vertices;
+    const candidates = [];
+
+    function addCandidate(x, y, z) {
+      const candidate = unit(vec(x, y, z));
+      if (length(candidate) < 1e-8) {
+        return;
+      }
+
+      for (let i = 0; i < candidates.length; i++) {
+        if (Math.abs(dot(candidate, candidates[i])) > 1 - 1e-6) {
+          return;
+        }
+      }
+      candidates.push(candidate);
+    }
+
+    points.forEach(function (point) {
+      addCandidate(point.x, point.y, point.z);
+    });
+
+    base.faces.forEach(function (face) {
+      addCandidate(face.center.x, face.center.y, face.center.z);
+      addCandidate(face.normal.x, face.normal.y, face.normal.z);
+    });
+
+    base.edges.forEach(function (edge) {
+      const a = points[edge.a];
+      const b = points[edge.b];
+      addCandidate(
+        (a.x + b.x) / 2,
+        (a.y + b.y) / 2,
+        (a.z + b.z) / 2
+      );
+    });
+
+    for (let order = 12; order >= 2; order--) {
+      for (let i = 0; i < candidates.length; i++) {
+        if (isSymmetryAxis(points, candidates[i], order)) {
+          return candidates[i];
+        }
+      }
+    }
+
+    return vec(0, 0, 1);
+  }
+
+  function findHighSymmetryAxis(vertices, candidateAxes) {
+    const points = buildPolyhedron(vertices).vertices;
+
+    for (let order = 5; order >= 2; order--) {
+      for (let i = 0; i < candidateAxes.length; i++) {
+        const candidate = candidateAxes[i];
+        const axis = unit(vec(candidate[0], candidate[1], candidate[2]));
+
+        if (isSymmetryAxis(points, axis, order)) {
+          return axis;
+        }
+      }
+    }
+
+    return vec(0, 0, 1);
+  }
+
+  function ring(count, radius, y, phase) {  //在Y = y的平面上创建分布于半径为r的圆上的count个顶点
     const points = [];
     for (let i = 0; i < count; i++) {
-      const angle = phase + (TAU * i) / count;
+      const angle = phase + (TAU * i) / count;  //初相位phase
       points.push([
         Math.cos(angle) * radius,
         y,
@@ -258,32 +414,32 @@
     return points;
   }
 
-  function prism(count, radius, halfHeight, phase) {
+  function prism(count, radius, halfHeight, phase) {  //棱柱
     return ring(count, radius, -halfHeight, phase).concat(
       ring(count, radius, halfHeight, phase)
     );
   }
 
-  function antiprism(count, radius, halfHeight, phase) {
+  function antiprism(count, radius, halfHeight, phase) {  //反棱柱
     return ring(count, radius, -halfHeight, phase).concat(
       ring(count, radius, halfHeight, phase + Math.PI / count)
     );
   }
 
-  function pyramid(count, radius, baseY, apexY, phase) {
+  function pyramid(count, radius, baseY, apexY, phase) {  //棱锥
     return ring(count, radius, baseY, phase).concat([
       [0, apexY, 0]
     ]);
   }
-
-  function bipyramid(count, radius, apexY, phase) {
+  
+  function bipyramid(count, radius, apexY, phase) {  //双锥
     return ring(count, radius, 0, phase).concat([
       [0, apexY, 0],
       [0, -apexY, 0]
     ]);
   }
 
-  function capSelectedFaces(base, faces, height) {
+  function capSelectedFaces(base, faces, height) {  //在此处加帽
     const vertices = base.vertices.map(function (point) {
       return [point.x, point.y, point.z];
     });
@@ -329,6 +485,111 @@
     }
 
     return best.faces;
+  }
+
+  function pointKey(point) {
+    return point.map(function (value) {
+      return Math.round(value * 1e9) / 1e9;
+    }).join(',');
+  }
+
+  function uniquePoints(points) {
+    const seen = new Set();
+    const out = [];
+
+    points.forEach(function (point) {
+      const key = pointKey(point);
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(point);
+      }
+    });
+
+    return out;
+  }
+
+  function permutations3(values) {
+    const candidates = [
+      [values[0], values[1], values[2]],
+      [values[0], values[2], values[1]],
+      [values[1], values[0], values[2]],
+      [values[1], values[2], values[0]],
+      [values[2], values[0], values[1]],
+      [values[2], values[1], values[0]]
+    ];
+
+    return uniquePoints(candidates);
+  }
+
+  function evenPermutations3(values) {
+    return [
+      [values[0], values[1], values[2]],
+      [values[1], values[2], values[0]],
+      [values[2], values[0], values[1]]
+    ];
+  }
+
+  const ALL_SIGNS = [
+    [1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1],
+    [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]
+  ];
+
+  const EVEN_SIGNS = [
+    [1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]
+  ];
+
+  function signedSet(permutations, signs) {
+    const points = [];
+
+    permutations.forEach(function (permutation) {
+      signs.forEach(function (signsForPoint) {
+        points.push([
+          permutation[0] * signsForPoint[0],
+          permutation[1] * signsForPoint[1],
+          permutation[2] * signsForPoint[2]
+        ]);
+      });
+    });
+
+    return uniquePoints(points);
+  }
+
+  function truncateSolid(baseVertices, fraction) {
+    const base = buildPolyhedron(baseVertices);
+    const points = [];
+
+    base.edges.forEach(function (edge) {
+      const a = base.vertices[edge.a];
+      const b = base.vertices[edge.b];
+
+      points.push([
+        a.x + (b.x - a.x) * fraction,
+        a.y + (b.y - a.y) * fraction,
+        a.z + (b.z - a.z) * fraction
+      ]);
+      points.push([
+        a.x + (b.x - a.x) * (1 - fraction),
+        a.y + (b.y - a.y) * (1 - fraction),
+        a.z + (b.z - a.z) * (1 - fraction)
+      ]);
+    });
+
+    return uniquePoints(points);
+  }
+
+  function edgeMidpoints(baseVertices) {
+    const base = buildPolyhedron(baseVertices);
+
+    return base.edges.map(function (edge) {
+      const a = base.vertices[edge.a];
+      const b = base.vertices[edge.b];
+
+      return [
+        (a.x + b.x) / 2,
+        (a.y + b.y) / 2,
+        (a.z + b.z) / 2
+      ];
+    });
   }
 
   // The five Platonic solids.
@@ -404,7 +665,7 @@
     [0, 0, -1]
   ];
 
-  const squarePyramid = pyramid(4, 1, -0.55, 1.15, Math.PI / 4);
+  const squarePyramid = pyramid(4, 1, 0, 1, Math.PI / 4);
 
   const trigonalPrism = prism(3, 1, 0.80, 0);
 
@@ -500,18 +761,249 @@
     [-1, -1, -4]
   ];
 
-  function platonic(key, name, caption, vertices, view) {
+  // The thirteen Archimedean solids.
+  const ARCH_AXIS_CANDIDATES = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [1, 1, 1],
+    [1, 1, -1],
+    [1, -1, 1],
+    [-1, 1, 1]
+  ].concat(
+    signedSet(permutations3([0, 1, PHI]), ALL_SIGNS)
+  );
+
+  const archTruncatedTetrahedron = truncateSolid(tetrahedron, 1 / 3);
+
+  const archCuboctahedron = edgeMidpoints(cube);
+
+  const archTruncatedCube = truncateSolid(cube, 1 - Math.SQRT1_2);
+
+  const archTruncatedOctahedron = truncateSolid(octahedron, 1 / 3);
+
+  const archRhombicuboctahedron = signedSet(
+    permutations3([1, 1, 1 + Math.SQRT2]),
+    ALL_SIGNS
+  );
+
+  const archTruncatedCuboctahedron = signedSet(
+    permutations3([1, 1 + Math.SQRT2, 1 + 2 * Math.SQRT2]),
+    ALL_SIGNS
+  );
+
+  const archSnubCube = uniquePoints(
+    signedSet(
+      evenPermutations3([
+        0.675507947627505,
+        1.242452821113171,
+        -2.285227017851924
+      ]),
+      EVEN_SIGNS
+    ).concat(
+      signedSet(
+        evenPermutations3([
+          0.675507947627505,
+          2.285227017851924,
+          1.242452821113171
+        ]),
+        EVEN_SIGNS
+      )
+    )
+  );
+
+  const archIcosidodecahedron = edgeMidpoints(icosahedron);
+
+  const archTruncatedDodecahedron = truncateSolid(
+    dodecahedron,
+    1 / (2 + PHI)
+  );
+
+  const archTruncatedIcosahedron = truncateSolid(icosahedron, 1 / 3);
+
+  const archRhombicosidodecahedron = uniquePoints(
+    signedSet(
+      permutations3([1, 1, PHI * PHI * PHI]),
+      ALL_SIGNS
+    ).concat(
+      signedSet(
+        evenPermutations3([0, PHI * Math.sqrt(5), PHI * PHI]),
+        ALL_SIGNS
+      ),
+      signedSet(
+        evenPermutations3([PHI, PHI * PHI, 2 * PHI]),
+        ALL_SIGNS
+      )
+    )
+  );
+
+  const archTruncatedIcosidodecahedron = uniquePoints(
+    signedSet(
+      permutations3([1, 1, 4 * PHI + 1]),
+      ALL_SIGNS
+    ).concat(
+      signedSet(
+        evenPermutations3([1, 3 + 2 * PHI, PHI * PHI * PHI]),
+        ALL_SIGNS
+      ),
+      signedSet(
+        evenPermutations3([2, PHI * PHI * PHI * PHI, PHI * PHI]),
+        ALL_SIGNS
+      ),
+      signedSet(
+        evenPermutations3([
+          PHI * PHI,
+          2 * PHI * PHI,
+          3 * PHI
+        ]),
+        ALL_SIGNS
+      ),
+      signedSet(
+        evenPermutations3([2 * PHI, 2 + PHI, 1 + 3 * PHI]),
+        ALL_SIGNS
+      )
+    )
+  );
+
+  const snubDodecahedronVectors = [
+    [-0.661842049459688, 0.749643316229125, 4.194107670504176],
+    [-0.385787422704718, 3.492372881971653, 2.499007576926054],
+    [1.286059211828145, 1.135430738933843, 3.955677930840437],
+    [1.456670353914383, 2.830530832511964, 2.908048458676031],
+    [-1.695100093578122, 2.206313670143508, 3.293835881380749]
+  ];
+
+  const archSnubDodecahedron = uniquePoints(
+    snubDodecahedronVectors.reduce(function (points, vector) {
+      return points.concat(
+        signedSet(evenPermutations3(vector), EVEN_SIGNS)
+      );
+    }, [])
+  );
+
+  function archimedean(key, name, vertices, view) {
+    const axis = findHighSymmetryAxis(vertices, ARCH_AXIS_CANDIDATES);
+    const alignedVertices = normalizeIndividual(
+      alignAxisToZ(vertices, axis)
+    );
+
+    return {
+      key: 'arch-' + key,
+      group: 'archimedean',
+      name: name,
+      caption: name,
+      view: { yaw: 0.40, pitch: -0.35 },
+      vertices: alignedVertices
+    };
+  }
+
+  const ARCHIMEDEAN = [
+    archimedean(
+      'truncated-tetrahedron',
+      '截角四面体',
+      archTruncatedTetrahedron,
+      { yaw: 0.60, pitch: 0.30 }
+    ),
+    archimedean(
+      'cuboctahedron',
+      '立方八面体',
+      archCuboctahedron,
+      { yaw: 0.62, pitch: 0.30 }
+    ),
+    archimedean(
+      'truncated-cube',
+      '截角立方体',
+      archTruncatedCube,
+      { yaw: 0.65, pitch: 0.32 }
+    ),
+    archimedean(
+      'truncated-octahedron',
+      '截角八面体',
+      archTruncatedOctahedron,
+      { yaw: 0.62, pitch: 0.30 }
+    ),
+    archimedean(
+      'rhombicuboctahedron',
+      '小斜方截半立方体',
+      archRhombicuboctahedron,
+      { yaw: 0.65, pitch: 0.30 }
+    ),
+    archimedean(
+      'truncated-cuboctahedron',
+      '大斜方截半立方体',
+      archTruncatedCuboctahedron,
+      { yaw: 0.65, pitch: 0.30 }
+    ),
+    archimedean(
+      'snub-cube',
+      '扭棱立方体',
+      archSnubCube,
+      { yaw: 0.42, pitch: 0.25 }
+    ),
+    archimedean(
+      'icosidodecahedron',
+      '二十面十二面体',
+      archIcosidodecahedron,
+      { yaw: 0.50, pitch: 0.30 }
+    ),
+    archimedean(
+      'truncated-dodecahedron',
+      '截角十二面体',
+      archTruncatedDodecahedron,
+      { yaw: 0.50, pitch: 0.30 }
+    ),
+    archimedean(
+      'truncated-icosahedron',
+      '截角二十面体',
+      archTruncatedIcosahedron,
+      { yaw: 0.45, pitch: 0.25 }
+    ),
+    archimedean(
+      'rhombicosidodecahedron',
+      '小斜方截半二十面体',
+      archRhombicosidodecahedron,
+      { yaw: 0.50, pitch: 0.30 }
+    ),
+    archimedean(
+      'truncated-icosidodecahedron',
+      '大斜方截半二十面体',
+      archTruncatedIcosidodecahedron,
+      { yaw: 0.50, pitch: 0.30 }
+    ),
+    archimedean(
+      'snub-dodecahedron',
+      '扭棱十二面体',
+      archSnubDodecahedron,
+      { yaw: 0.42, pitch: 0.25 }
+    )
+  ];
+
+  function platonic(key, name, caption, vertices) {
+    const principalAxis = findPrincipalAxis(vertices);
+    const alignedVertices = normalizeIndividual(
+      alignAxisToZ(vertices, principalAxis)
+    );
+
     return {
       key: key,
       group: 'platonic',
       name: name,
       caption: caption,
-      view: view,
-      vertices: vertices
+      view: { yaw: 0.40, pitch: -0.35 },
+      vertices: alignedVertices
     };
   }
 
-  function coordination(cn, key, name, vertices, view) {
+  function coordination(cn, key, name, vertices) {
+    const unitVertices = normalizeIndividual(vertices);
+    const principalAxis = findPrincipalAxis(unitVertices);
+    const alignedVertices = normalizeIndividual(
+      alignAxisToZ(unitVertices, principalAxis)
+    );
+    const view = key === 'square-planar'
+      ? { yaw: 0.35, pitch: -1.25 }
+      : { yaw: 0.40, pitch: -0.35 };
+
     return {
       key: 'cn' + cn + '-' + key,
       cn: cn,
@@ -519,7 +1011,7 @@
       name: name,
       caption: name + ' · CN ' + cn,
       view: view,
-      vertices: vertices
+      vertices: alignedVertices
     };
   }
 
@@ -648,6 +1140,10 @@
     SHAPES[shape.key] = shape;
   });
 
+  ARCHIMEDEAN.forEach(function (shape) {
+    SHAPES[shape.key] = shape;
+  });
+
   Object.keys(COORDINATION).forEach(function (cn) {
     COORDINATION[cn].forEach(function (shape) {
       SHAPES[shape.key] = shape;
@@ -656,6 +1152,7 @@
 
   root.Polyhedra = {
     PLATONIC: PLATONIC,
+    ARCHIMEDEAN: ARCHIMEDEAN,
     COORDINATION: COORDINATION,
     SHAPES: SHAPES,
     buildPolyhedron: buildPolyhedron

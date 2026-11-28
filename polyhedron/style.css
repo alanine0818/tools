@@ -167,6 +167,15 @@ h1 {
   background: #fff;
 }
 
+.archimedean-row.is-active .select-field select {
+  border-color: var(--text);
+  background: #fff;
+}
+
+.archimedean-row .select-field-wide select {
+  min-width: 13.5em;
+}
+
 .article {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 236px;

@@ -10,7 +10,7 @@
   <div class="page">
     <header class="page-header">
       <h1>多面体</h1>
-      <p class="subtitle">正多面体与配位多面体</p>
+      <p class="subtitle">正多面体、半正多面体与配位多面体</p>
     </header>
 
     <nav class="shape-nav" aria-label="选择多面体">
@@ -23,6 +23,13 @@
           <button class="tab" type="button" data-shape="dodecahedron" aria-pressed="false" title="正十二面体">正十二面体</button>
           <button class="tab" type="button" data-shape="icosahedron" aria-pressed="false" title="正二十面体">正二十面体</button>
         </div>
+      </div>
+      <div class="nav-row archimedean-row">
+        <span class="nav-label">半正多面体</span>
+        <label class="select-field select-field-wide">
+          <span class="select-caption">构型</span>
+          <select id="archimedean-select" aria-label="选择阿基米德多面体"></select>
+        </label>
       </div>
       <div class="nav-row coordination-row">
         <span class="nav-label">配位多面体</span>

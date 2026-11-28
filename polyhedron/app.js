@@ -8,6 +8,7 @@
 
   const SHAPES = Polyhedra.SHAPES;
   const COORDINATION = Polyhedra.COORDINATION;
+  const ARCHIMEDEAN = Polyhedra.ARCHIMEDEAN;
   const buildPolyhedron = Polyhedra.buildPolyhedron;
 
   const canvas = document.getElementById('polyhedron-canvas');
@@ -23,10 +24,12 @@
   const captionEl = document.getElementById('shape-caption');
   const cnSelect = document.getElementById('cn-select');
   const coordShapeSelect = document.getElementById('coordination-shape-select');
+  const archimedeanSelect = document.getElementById('archimedean-select');
   const faceOpacityInput = document.getElementById('face-opacity');
   const faceOpacityValue = document.getElementById('face-opacity-value');
   const opacityControl = document.querySelector('.opacity-control');
   const coordinationRow = document.querySelector('.coordination-row');
+  const archimedeanRow = document.querySelector('.archimedean-row');
   const tabs = Array.prototype.slice.call(
     document.querySelectorAll('.tab[data-shape]')
   );
@@ -39,15 +42,18 @@
   };
 
   const TAU = Math.PI * 2;
-  const CAMERA_DISTANCE = 3.6;
-  const VERTICAL_FOV = (38 * Math.PI) / 180;
+  const CAMERA_DISTANCE = 6.0;
+  const VERTICAL_FOV = (23 * Math.PI) / 180;
   const FOCAL_LENGTH = 1 / Math.tan(VERTICAL_FOV / 2);
   const FACE_COLOR = '#c9c9c9';
   const EDGE_COLOR = '#202122';
-  const SPOKE_COLOR = 'rgba(32, 33, 34, 0.52)';
+  const SPOKE_COLOR = 'rgba(32, 33, 34, 0.70)';
   const VERTEX_COLOR = '#000000';
   const EDGE_WIDTH = 1.2;
   const VERTEX_RADIUS = 2.2;
+  const BACK_EDGE_WIDTH = 1;
+  const BACK_VERTEX_RADIUS = 1.9;
+  const BACK_FACE_ALPHA = 0.45;
   const PITCH_LIMIT = 1.45;
 
   const state = {
@@ -95,6 +101,9 @@
       });
 
       geometry.edgesByKey = edgesByKey;
+      geometry.allIndices = geometry.vertices.map(function (_, index) {
+        return index;
+      });
       geometryCache.set(key, geometry);
     }
 
@@ -104,26 +113,26 @@
   function rotatePoint(point, yaw, pitch) {
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
-    const x = point.x * cy + point.z * sy;
-    const z = -point.x * sy + point.z * cy;
+    const x = point.x * cy - point.y * sy;
+    const y = point.x * sy + point.y * cy;
 
     const cp = Math.cos(pitch);
     const sp = Math.sin(pitch);
 
     return {
       x: x,
-      y: point.y * cp - z * sp,
-      z: point.y * sp + z * cp
+      y: y * cp - point.z * sp,
+      z: y * sp + point.z * cp
     };
   }
 
   function project(point) {
-    const depth = Math.max(CAMERA_DISTANCE - point.z, 0.01);
+    const depth = Math.max(CAMERA_DISTANCE - point.y, 0.01);
     const scale = (FOCAL_LENGTH * state.height) / 2;
 
     return {
       x: state.width / 2 + (scale * point.x) / depth,
-      y: state.height / 2 - (scale * point.y) / depth
+      y: state.height / 2 - (scale * point.z) / depth
     };
   }
 
@@ -149,6 +158,101 @@
     ctx.closePath();
   }
 
+  function fillFaces(faces, projected, alpha) {
+    if (faces.length === 0 || alpha <= 0) {
+      return;
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    faces.forEach(function (face) {
+      traceFace(face.indices, projected);
+    });
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.fillStyle = FACE_COLOR;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function strokeEdgeKeys(keys, geometry, projected, width) {
+    if (keys.size === 0) {
+      return;
+    }
+
+    ctx.beginPath();
+    keys.forEach(function (key) {
+      const edge = geometry.edgesByKey.get(key);
+      const a = projected[edge.a];
+      const b = projected[edge.b];
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+    });
+
+    ctx.lineWidth = width || EDGE_WIDTH;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = EDGE_COLOR;
+    ctx.stroke();
+  }
+
+  function strokeAllEdges(geometry, projected) {
+    ctx.beginPath();
+    geometry.edges.forEach(function (edge) {
+      const a = projected[edge.a];
+      const b = projected[edge.b];
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+    });
+
+    ctx.lineWidth = EDGE_WIDTH;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = EDGE_COLOR;
+    ctx.stroke();
+  }
+
+  function fillVertices(indices, projected, color, radius) {
+    if (indices.size === 0) {
+      return;
+    }
+
+    ctx.beginPath();
+    indices.forEach(function (index) {
+      const point = projected[index];
+      ctx.moveTo(point.x + radius, point.y);
+      ctx.arc(point.x, point.y, radius, 0, TAU);
+    });
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function fillAllVertices(projected, color, radius) {
+    ctx.beginPath();
+    projected.forEach(function (point) {
+      ctx.moveTo(point.x + radius, point.y);
+      ctx.arc(point.x, point.y, radius, 0, TAU);
+    });
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function strokeSpokes(geometry, projected) {
+    ctx.save();
+    ctx.beginPath();
+
+    geometry.allIndices.forEach(function (index) {
+      const point = projected[index];
+      ctx.moveTo(state.width / 2, state.height / 2);
+      ctx.lineTo(point.x, point.y);
+    });
+
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = SPOKE_COLOR;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function draw() {
     const geometry = getGeometry(state.shapeKey);
     const rotated = geometry.vertices.map(function (point) {
@@ -157,115 +261,112 @@
     const projected = rotated.map(project);
 
     const frontFaces = [];
-    const visibleVertices = new Set();
-    const visibleEdges = new Set();
+    const backFaces = [];
+    const frontVertices = new Set();
+    const backVertices = new Set();
+    const frontEdges = new Set();
+    const backEdges = new Set();
 
     geometry.faces.forEach(function (face) {
       const center = rotatePoint(face.center, state.yaw, state.pitch);
       const normal = rotatePoint(face.normal, state.yaw, state.pitch);
       const facing =
         normal.x * -center.x +
-        normal.y * -center.y +
-        normal.z * (CAMERA_DISTANCE - center.z);
+        normal.y * (CAMERA_DISTANCE - center.y) +
+        normal.z * -center.z;
 
-      if (facing <= 0) {
-        return;
+      if (facing > 0) {
+        frontFaces.push(face);
+        face.indices.forEach(function (index) {
+          frontVertices.add(index);
+        });
+        face.edgeKeys.forEach(function (key) {
+          frontEdges.add(key);
+        });
+      } else if (!geometry.flat) {
+        backFaces.push(face);
+        face.indices.forEach(function (index) {
+          backVertices.add(index);
+        });
+        face.edgeKeys.forEach(function (key) {
+          backEdges.add(key);
+        });
       }
+    });
 
-      frontFaces.push(face);
-      face.indices.forEach(function (index) {
-        visibleVertices.add(index);
-      });
-      face.edgeKeys.forEach(function (key) {
-        visibleEdges.add(key);
-      });
+    // Silhouette elements belong to both hemispheres; draw them once,
+    // with the crisp front layer.
+    frontVertices.forEach(function (index) {
+      backVertices.delete(index);
+    });
+    frontEdges.forEach(function (key) {
+      backEdges.delete(key);
     });
 
     ctx.clearRect(0, 0, state.width, state.height);
 
-    if (state.showFaces && frontFaces.length > 0) {
+    if (!state.showFaces) {
+      if (state.showSpokes) {
+        strokeSpokes(geometry, projected);
+      }
+      if (state.showEdges) {
+        strokeAllEdges(geometry, projected);
+      }
+      if (state.showVertices) {
+        fillAllVertices(projected, VERTEX_COLOR, VERTEX_RADIUS);
+      }
+      return;
+    }
+
+    if (!geometry.flat && state.faceOpacity < 0.999) {
+      const blur = state.faceOpacity * 1.2;
+
       ctx.save();
-      ctx.beginPath();
-      frontFaces.forEach(function (face) {
-        traceFace(face.indices, projected);
-      });
-      ctx.globalAlpha = state.faceOpacity;
-      ctx.fillStyle = FACE_COLOR;
-      ctx.fill();
+      if (blur > 0.05 && typeof ctx.filter === 'string') {
+        ctx.filter = 'blur(' + blur.toFixed(2) + 'px)';
+      }
+
+      fillFaces(
+        backFaces,
+        projected,
+        state.faceOpacity * BACK_FACE_ALPHA
+      );
+
+      if (state.showEdges) {
+        strokeEdgeKeys(backEdges, geometry, projected, BACK_EDGE_WIDTH);
+      }
+      if (state.showVertices) {
+        fillVertices(
+          backVertices,
+          projected,
+          VERTEX_COLOR,
+          BACK_VERTEX_RADIUS
+        );
+      }
+      if (state.showSpokes) {
+        strokeSpokes(geometry, projected);
+      }
+
       ctx.restore();
     }
 
-    if (state.showSpokes) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(state.width / 2, state.height / 2);
+    fillFaces(frontFaces, projected, state.faceOpacity);
 
-      if (state.showFaces) {
-        visibleVertices.forEach(function (index) {
-          const point = projected[index];
-          ctx.moveTo(state.width / 2, state.height / 2);
-          ctx.lineTo(point.x, point.y);
-        });
-      } else {
-        geometry.vertices.forEach(function (vertex, index) {
-          const point = projected[index];
-          ctx.moveTo(state.width / 2, state.height / 2);
-          ctx.lineTo(point.x, point.y);
-        });
-      }
-
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = SPOKE_COLOR;
-      ctx.stroke();
-      ctx.restore();
+    if (geometry.flat && state.showSpokes) {
+      strokeSpokes(geometry, projected);
     }
 
     if (state.showEdges) {
-      ctx.beginPath();
-
-      if (state.showFaces) {
-        visibleEdges.forEach(function (key) {
-          const edge = geometry.edgesByKey.get(key);
-          const a = projected[edge.a];
-          const b = projected[edge.b];
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-        });
-      } else {
-        geometry.edges.forEach(function (edge) {
-          const a = projected[edge.a];
-          const b = projected[edge.b];
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-        });
-      }
-
-      ctx.lineWidth = EDGE_WIDTH;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = EDGE_COLOR;
-      ctx.stroke();
+      strokeEdgeKeys(frontEdges, geometry, projected, EDGE_WIDTH);
     }
 
     if (state.showVertices) {
-      ctx.beginPath();
-
-      if (state.showFaces) {
-        visibleVertices.forEach(function (index) {
-          const point = projected[index];
-          ctx.moveTo(point.x + VERTEX_RADIUS, point.y);
-          ctx.arc(point.x, point.y, VERTEX_RADIUS, 0, TAU);
-        });
-      } else {
-        projected.forEach(function (point) {
-          ctx.moveTo(point.x + VERTEX_RADIUS, point.y);
-          ctx.arc(point.x, point.y, VERTEX_RADIUS, 0, TAU);
-        });
-      }
-
-      ctx.fillStyle = VERTEX_COLOR;
-      ctx.fill();
+      fillVertices(
+        frontVertices,
+        projected,
+        VERTEX_COLOR,
+        VERTEX_RADIUS
+      );
     }
   }
 
@@ -306,8 +407,18 @@
     });
   }
 
+  function addPlaceholder(select, text) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = text;
+    option.disabled = true;
+    option.selected = true;
+    select.appendChild(option);
+  }
+
   function populateCoordinationNumbers() {
     cnSelect.textContent = '';
+    addPlaceholder(cnSelect, '选择');
 
     Object.keys(COORDINATION).forEach(function (cn) {
       const option = document.createElement('option');
@@ -315,12 +426,40 @@
       option.textContent = cn;
       cnSelect.appendChild(option);
     });
+
+    cnSelect.value = '';
+  }
+
+  function populateArchimedeanShapes() {
+    archimedeanSelect.textContent = '';
+    addPlaceholder(archimedeanSelect, '选择构型');
+
+    ARCHIMEDEAN.forEach(function (shape) {
+      const option = document.createElement('option');
+      option.value = shape.key;
+      option.textContent = shape.name;
+      archimedeanSelect.appendChild(option);
+    });
+
+    archimedeanSelect.value = '';
+  }
+
+  function resetArchimedeanControl() {
+    archimedeanSelect.value = '';
+  }
+
+  function resetCoordinationControls() {
+    cnSelect.value = '';
+    coordShapeSelect.textContent = '';
+    addPlaceholder(coordShapeSelect, '选择构型');
+    coordShapeSelect.dataset.cn = '';
   }
 
   function populateCoordinationShapes(cn, selectedKey) {
     const shapes = COORDINATION[cn] || [];
 
     coordShapeSelect.textContent = '';
+    addPlaceholder(coordShapeSelect, '选择构型');
     shapes.forEach(function (shape) {
       const option = document.createElement('option');
       option.value = shape.key;
@@ -332,8 +471,8 @@
 
     if (selectedKey) {
       coordShapeSelect.value = selectedKey;
-    } else if (coordShapeSelect.options.length > 0) {
-      coordShapeSelect.selectedIndex = 0;
+    } else {
+      coordShapeSelect.value = '';
     }
   }
 
@@ -372,8 +511,19 @@
       'is-active',
       shape.group === 'coordination'
     );
+    archimedeanRow.classList.toggle(
+      'is-active',
+      shape.group === 'archimedean'
+    );
 
-    if (shape.group === 'coordination') {
+    if (shape.group === 'platonic') {
+      resetArchimedeanControl();
+      resetCoordinationControls();
+    } else if (shape.group === 'archimedean') {
+      resetCoordinationControls();
+      archimedeanSelect.value = key;
+    } else {
+      resetArchimedeanControl();
       syncCoordinationControls(shape);
     }
 
@@ -408,6 +558,12 @@
   coordShapeSelect.addEventListener('change', function () {
     if (coordShapeSelect.value) {
       selectShape(coordShapeSelect.value);
+    }
+  });
+
+  archimedeanSelect.addEventListener('change', function () {
+    if (archimedeanSelect.value) {
+      selectShape(archimedeanSelect.value);
     }
   });
 
@@ -448,10 +604,10 @@
     state.lastX = event.clientX;
     state.lastY = event.clientY;
 
-    state.yaw += dx * 0.009;
+    state.yaw -= dx * 0.009;
     state.pitch = Math.max(
       -PITCH_LIMIT,
-      Math.min(PITCH_LIMIT, state.pitch + dy * 0.009)
+      Math.min(PITCH_LIMIT, state.pitch - dy * 0.009)
     );
 
     requestDraw();
@@ -487,7 +643,8 @@
   }
 
   populateCoordinationNumbers();
-  populateCoordinationShapes('4', COORDINATION[4][0].key);
+  populateArchimedeanShapes();
+  resetCoordinationControls();
   syncToggles();
   selectShape('tetrahedron');
   resize();
