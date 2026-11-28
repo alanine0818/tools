@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多面体</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <h1>多面体</h1>
+      <p class="subtitle">正多面体与配位多面体</p>
+    </header>
+
+    <nav class="shape-nav" aria-label="选择多面体">
+      <div class="nav-row">
+        <span class="nav-label">正多面体</span>
+        <div class="tab-list">
+          <button class="tab" type="button" data-shape="tetrahedron" aria-pressed="true" title="正四面体">正四面体</button>
+          <button class="tab" type="button" data-shape="cube" aria-pressed="false" title="正六面体（立方体）">正六面体</button>
+          <button class="tab" type="button" data-shape="octahedron" aria-pressed="false" title="正八面体">正八面体</button>
+          <button class="tab" type="button" data-shape="dodecahedron" aria-pressed="false" title="正十二面体">正十二面体</button>
+          <button class="tab" type="button" data-shape="icosahedron" aria-pressed="false" title="正二十面体">正二十面体</button>
+        </div>
+      </div>
+      <div class="nav-row coordination-row">
+        <span class="nav-label">配位多面体</span>
+        <div class="coord-picker">
+          <label class="select-field">
+            <span class="select-caption">CN</span>
+            <select id="cn-select" aria-label="选择配位数"></select>
+          </label>
+          <label class="select-field select-field-wide">
+            <span class="select-caption">构型</span>
+            <select id="coordination-shape-select" aria-label="选择该配位数下的配位多面体"></select>
+          </label>
+        </div>
+      </div>
+    </nav>
+
+    <main class="article">
+      <figure class="figure">
+        <div class="canvas-frame">
+          <canvas id="polyhedron-canvas" aria-label="正四面体的三维模型，拖动可以旋转">您的浏览器不支持 Canvas。</canvas>
+        </div>
+        <figcaption>
+          <span id="shape-caption" aria-live="polite">正四面体</span>
+          <span class="drag-hint">拖动以旋转</span>
+        </figcaption>
+      </figure>
+
+      <aside class="controls" aria-labelledby="display-heading">
+        <h2 id="display-heading">显示</h2>
+        <label class="control">
+          <input id="toggle-faces" type="checkbox" checked>
+          <span>面</span>
+        </label>
+        <div class="opacity-control">
+          <div class="opacity-head">
+            <label for="face-opacity">面不透明度</label>
+            <output id="face-opacity-value" for="face-opacity">75%</output>
+          </div>
+          <input id="face-opacity" type="range" min="0" max="100" step="1" value="75">
+        </div>
+        <label class="control">
+          <input id="toggle-edges" type="checkbox" checked>
+          <span>棱</span>
+        </label>
+        <label class="control">
+          <input id="toggle-vertices" type="checkbox" checked>
+          <span>顶点</span>
+        </label>
+        <label class="control">
+          <input id="toggle-spokes" type="checkbox">
+          <span>顶点到中心的连线</span>
+        </label>
+      </aside>
+    </main>
+  </div>
+
+  <script src="polyhedra.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
