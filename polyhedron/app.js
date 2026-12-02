@@ -38,7 +38,8 @@
     faces: document.getElementById('toggle-faces'),
     edges: document.getElementById('toggle-edges'),
     vertices: document.getElementById('toggle-vertices'),
-    spokes: document.getElementById('toggle-spokes')
+    spokes: document.getElementById('toggle-spokes'),
+    axes: document.getElementById('toggle-axes')
   };
 
   const TAU = Math.PI * 2;
@@ -54,6 +55,8 @@
   const BACK_EDGE_WIDTH = 1;
   const BACK_VERTEX_RADIUS = 1.9;
   const BACK_FACE_ALPHA = 0.45;
+  const AXIS_LENGTH = 0.9;
+  const AXIS_COLORS = ['#d62728', '#2ca02c', '#1f77b4'];
   const PITCH_LIMIT = 1.45;
 
   const state = {
@@ -71,6 +74,7 @@
     showEdges: true,
     showVertices: true,
     showSpokes: false,
+    showAxes: false,
     faceOpacity: 0.75
   };
 
@@ -253,6 +257,30 @@
     ctx.restore();
   }
 
+  function drawAxes() {
+    const origin = project(rotatePoint({ x: 0, y: 0, z: 0 }, state.yaw, state.pitch));
+    const endpoints = [
+      { x: AXIS_LENGTH, y: 0, z: 0 },
+      { x: 0, y: AXIS_LENGTH, z: 0 },
+      { x: 0, y: 0, z: AXIS_LENGTH }
+    ];
+
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+
+    endpoints.forEach(function (endpoint, index) {
+      const point = project(rotatePoint(endpoint, state.yaw, state.pitch));
+      ctx.beginPath();
+      ctx.moveTo(origin.x, origin.y);
+      ctx.lineTo(point.x, point.y);
+      ctx.strokeStyle = AXIS_COLORS[index];
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+
   function draw() {
     const geometry = getGeometry(state.shapeKey);
     const rotated = geometry.vertices.map(function (point) {
@@ -315,6 +343,9 @@
       if (state.showVertices) {
         fillAllVertices(projected, VERTEX_COLOR, VERTEX_RADIUS);
       }
+      if (state.showAxes) {
+        drawAxes();
+      }
       return;
     }
 
@@ -367,6 +398,10 @@
         VERTEX_COLOR,
         VERTEX_RADIUS
       );
+    }
+
+    if (state.showAxes) {
+      drawAxes();
     }
   }
 
@@ -535,6 +570,7 @@
     state.showEdges = toggles.edges.checked;
     state.showVertices = toggles.vertices.checked;
     state.showSpokes = toggles.spokes.checked;
+    state.showAxes = toggles.axes.checked;
     state.faceOpacity = Number(faceOpacityInput.value) / 100;
 
     faceOpacityValue.textContent = faceOpacityInput.value + '%';

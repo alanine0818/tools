@@ -979,6 +979,19 @@
   ];
 
   function platonic(key, name, caption, vertices) {
+    // The regular tetrahedron has S4 axes through opposite edge midpoints.
+    // Keep its original S4-aligned frame instead of rotating a C3 axis up.
+    if (key === 'tetrahedron') {
+      return {
+        key: key,
+        group: 'platonic',
+        name: name,
+        caption: caption,
+        view: { yaw: 2.30, pitch: 0.35 },
+        vertices: normalizeIndividual(vertices)
+      };
+    }
+
     const principalAxis = findPrincipalAxis(vertices);
     const alignedVertices = normalizeIndividual(
       alignAxisToZ(vertices, principalAxis)
@@ -995,6 +1008,19 @@
   }
 
   function coordination(cn, key, name, vertices) {
+    // For the tetrahedral CN4 case, preserve the S4-aligned orientation.
+    if (key === 'tetrahedron') {
+      return {
+        key: 'cn' + cn + '-' + key,
+        cn: cn,
+        group: 'coordination',
+        name: name,
+        caption: name + ' · CN ' + cn,
+        view: { yaw: 2.30, pitch: 0.35 },
+        vertices: normalizeIndividual(vertices)
+      };
+    }
+
     const unitVertices = normalizeIndividual(vertices);
     const principalAxis = findPrincipalAxis(unitVertices);
     const alignedVertices = normalizeIndividual(
