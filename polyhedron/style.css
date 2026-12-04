@@ -290,6 +290,58 @@ figcaption {
   cursor: default;
 }
 
+.ballstick-block {
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-light);
+}
+
+.palette-label {
+  margin: 3px 0 6px 23px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 23px;
+}
+
+.swatch {
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--swatch, #fff);
+  color: var(--muted);
+  font: inherit;
+  font-size: 9px;
+  line-height: 17px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.swatch:hover {
+  border-color: var(--text);
+}
+
+.swatch.is-selected {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.swatch-none {
+  background: #fff;
+}
+
 @media (max-width: 760px) {
   .page {
     padding: 20px 16px 40px;
@@ -347,5 +399,9 @@ figcaption {
     flex: 1 1 100%;
     max-width: none;
     margin: 6px 0 2px 23px;
+  }
+
+  .ballstick-block {
+    flex: 1 1 100%;
   }
 }

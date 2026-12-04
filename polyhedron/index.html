@@ -84,8 +84,25 @@
         </label>
         <label class="control">
           <input id="toggle-axes" type="checkbox">
-          <span>坐标轴</span>
+          <span>显示坐标轴</span>
         </label>
+        <div class="ballstick-block">
+          <label class="control">
+            <input id="toggle-ballstick" type="checkbox">
+            <span>启用球棍模型</span>
+          </label>
+          <div class="palette-label">标记颜色</div>
+          <div class="palette" role="group" aria-label="标记颜色">
+            <button class="swatch swatch-none is-selected" type="button" data-mark-color="none" aria-label="无（默认颜色）" title="无（默认颜色）" aria-pressed="true">无</button>
+            <button class="swatch" type="button" data-mark-color="#d62728" style="--swatch:#d62728" aria-label="红" title="红" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-mark-color="#ff7f0e" style="--swatch:#ff7f0e" aria-label="橙" title="橙" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-mark-color="#e6b800" style="--swatch:#e6b800" aria-label="黄" title="黄" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-mark-color="#2ca02c" style="--swatch:#2ca02c" aria-label="绿" title="绿" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-mark-color="#7ec8e3" style="--swatch:#7ec8e3" aria-label="浅蓝" title="浅蓝" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-mark-color="#1f77b4" style="--swatch:#1f77b4" aria-label="蓝" title="蓝" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-mark-color="#9467bd" style="--swatch:#9467bd" aria-label="紫" title="紫" aria-pressed="false"></button>
+          </div>
+        </div>
       </aside>
     </main>
   </div>

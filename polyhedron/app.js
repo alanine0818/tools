@@ -30,6 +30,9 @@
   const opacityControl = document.querySelector('.opacity-control');
   const coordinationRow = document.querySelector('.coordination-row');
   const archimedeanRow = document.querySelector('.archimedean-row');
+  const paletteButtons = Array.prototype.slice.call(
+    document.querySelectorAll('.swatch[data-mark-color]')
+  );
   const tabs = Array.prototype.slice.call(
     document.querySelectorAll('.tab[data-shape]')
   );
@@ -39,7 +42,8 @@
     edges: document.getElementById('toggle-edges'),
     vertices: document.getElementById('toggle-vertices'),
     spokes: document.getElementById('toggle-spokes'),
-    axes: document.getElementById('toggle-axes')
+    axes: document.getElementById('toggle-axes'),
+    ballstick: document.getElementById('toggle-ballstick')
   };
 
   const TAU = Math.PI * 2;
@@ -57,6 +61,8 @@
   const BACK_FACE_ALPHA = 0.45;
   const AXIS_LENGTH = 0.9;
   const AXIS_COLORS = ['#d62728', '#2ca02c', '#1f77b4'];
+  const BALLSTICK_VERTEX_FACTOR = 5;
+  const BALLSTICK_EDGE_FACTOR = 4;
   const PITCH_LIMIT = 1.45;
 
   const state = {
@@ -70,12 +76,23 @@
     pointerId: null,
     lastX: 0,
     lastY: 0,
+    pointerDownX: 0,
+    pointerDownY: 0,
+    pointerMoved: false,
     showFaces: true,
     showEdges: true,
     showVertices: true,
     showSpokes: false,
     showAxes: false,
-    faceOpacity: 0.75
+    showBallstick: false,
+    faceOpacity: 0.75,
+    selectedMarkColor: 'none'
+  };
+
+  const marks = {
+    vertices: new Map(),
+    edges: new Map(),
+    faces: new Map()
   };
 
   const geometryCache = new Map();
@@ -95,7 +112,8 @@
         edgesByKey.set(edgeKey(edge.a, edge.b), edge);
       });
 
-      geometry.faces.forEach(function (face) {
+      geometry.faces.forEach(function (face, faceIndex) {
+        face.index = faceIndex;
         face.edgeKeys = [];
         for (let i = 0; i < face.indices.length; i++) {
           const a = face.indices[i];
@@ -105,6 +123,7 @@
       });
 
       geometry.edgesByKey = edgesByKey;
+      geometry.allEdgeKeys = Array.from(edgesByKey.keys());
       geometry.allIndices = geometry.vertices.map(function (_, index) {
         return index;
       });
@@ -112,6 +131,59 @@
     }
 
     return geometryCache.get(key);
+  }
+
+  function faceColor(face) {
+    return marks.faces.get(face.index) || FACE_COLOR;
+  }
+
+  function edgeColor(key) {
+    return marks.edges.get(key) || EDGE_COLOR;
+  }
+
+  function vertexColor(index) {
+    return marks.vertices.get(index) || VERTEX_COLOR;
+  }
+
+  function currentVertexRadius(back) {
+    const base = back ? BACK_VERTEX_RADIUS : VERTEX_RADIUS;
+    return base * (state.showBallstick ? BALLSTICK_VERTEX_FACTOR : 1);
+  }
+
+  function currentEdgeWidth(back) {
+    const base = back ? BACK_EDGE_WIDTH : EDGE_WIDTH;
+    return base * (state.showBallstick ? BALLSTICK_EDGE_FACTOR : 1);
+  }
+
+  function clearMarks() {
+    marks.vertices.clear();
+    marks.edges.clear();
+    marks.faces.clear();
+  }
+
+  function setMark(type, key) {
+    const target = marks[type];
+    const currentColor = target.get(key) || null;
+
+    if (
+      state.selectedMarkColor === 'none' ||
+      currentColor === state.selectedMarkColor
+    ) {
+      target.delete(key);
+    } else {
+      target.set(key, state.selectedMarkColor);
+    }
+
+    requestDraw();
+  }
+
+  function updatePalette() {
+    paletteButtons.forEach(function (button) {
+      const active =
+        button.getAttribute('data-mark-color') === state.selectedMarkColor;
+      button.classList.toggle('is-selected', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
   function rotatePoint(point, yaw, pitch) {
@@ -167,77 +239,95 @@
       return;
     }
 
-    ctx.save();
-    ctx.beginPath();
+    const groups = new Map();
     faces.forEach(function (face) {
-      traceFace(face.indices, projected);
+      const color = faceColor(face);
+      if (!groups.has(color)) {
+        groups.set(color, []);
+      }
+      groups.get(color).push(face);
     });
-    ctx.globalAlpha = Math.min(1, alpha);
-    ctx.fillStyle = FACE_COLOR;
-    ctx.fill();
-    ctx.restore();
+
+    groups.forEach(function (group, color) {
+      ctx.save();
+      ctx.beginPath();
+      group.forEach(function (face) {
+        traceFace(face.indices, projected);
+      });
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    });
   }
 
   function strokeEdgeKeys(keys, geometry, projected, width) {
-    if (keys.size === 0) {
+    const count = keys.size !== undefined ? keys.size : keys.length;
+    if (!count) {
       return;
     }
 
-    ctx.beginPath();
+    const groups = new Map();
     keys.forEach(function (key) {
-      const edge = geometry.edgesByKey.get(key);
-      const a = projected[edge.a];
-      const b = projected[edge.b];
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      const color = edgeColor(key);
+      if (!groups.has(color)) {
+        groups.set(color, []);
+      }
+      groups.get(color).push(key);
     });
 
-    ctx.lineWidth = width || EDGE_WIDTH;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = EDGE_COLOR;
-    ctx.stroke();
-  }
+    groups.forEach(function (group, color) {
+      ctx.beginPath();
+      group.forEach(function (key) {
+        const edge = geometry.edgesByKey.get(key);
+        const a = projected[edge.a];
+        const b = projected[edge.b];
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      });
 
-  function strokeAllEdges(geometry, projected) {
-    ctx.beginPath();
-    geometry.edges.forEach(function (edge) {
-      const a = projected[edge.a];
-      const b = projected[edge.b];
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.lineWidth = width || EDGE_WIDTH;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = color;
+      ctx.stroke();
     });
-
-    ctx.lineWidth = EDGE_WIDTH;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = EDGE_COLOR;
-    ctx.stroke();
   }
 
-  function fillVertices(indices, projected, color, radius) {
-    if (indices.size === 0) {
+  function strokeAllEdges(geometry, projected, width) {
+    strokeEdgeKeys(
+      geometry.allEdgeKeys,
+      geometry,
+      projected,
+      width
+    );
+  }
+
+  function fillVertices(indices, projected, radius) {
+    const count = indices.size !== undefined ? indices.size : indices.length;
+    if (!count) {
       return;
     }
 
-    ctx.beginPath();
+    const groups = new Map();
     indices.forEach(function (index) {
-      const point = projected[index];
-      ctx.moveTo(point.x + radius, point.y);
-      ctx.arc(point.x, point.y, radius, 0, TAU);
+      const color = vertexColor(index);
+      if (!groups.has(color)) {
+        groups.set(color, []);
+      }
+      groups.get(color).push(index);
     });
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
 
-  function fillAllVertices(projected, color, radius) {
-    ctx.beginPath();
-    projected.forEach(function (point) {
-      ctx.moveTo(point.x + radius, point.y);
-      ctx.arc(point.x, point.y, radius, 0, TAU);
+    groups.forEach(function (group, color) {
+      ctx.beginPath();
+      group.forEach(function (index) {
+        const point = projected[index];
+        ctx.moveTo(point.x + radius, point.y);
+        ctx.arc(point.x, point.y, radius, 0, TAU);
+      });
+      ctx.fillStyle = color;
+      ctx.fill();
     });
-    ctx.fillStyle = color;
-    ctx.fill();
   }
 
   function strokeSpokes(geometry, projected) {
@@ -281,12 +371,145 @@
     ctx.restore();
   }
 
+  function pointInPolygon(x, y, indices, projected) {
+    let inside = false;
+
+    for (let i = 0, j = indices.length - 1; i < indices.length; j = i++) {
+      const a = projected[indices[i]];
+      const b = projected[indices[j]];
+      const crosses =
+        (a.y > y) !== (b.y > y) &&
+        x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
+
+      if (crosses) {
+        inside = !inside;
+      }
+    }
+
+    return inside;
+  }
+
+  function distanceToSegmentSquared(px, py, ax, ay, bx, by) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lengthSquared = dx * dx + dy * dy;
+    const t = lengthSquared > 0
+      ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSquared))
+      : 0;
+    const x = ax + t * dx;
+    const y = ay + t * dy;
+
+    return (px - x) * (px - x) + (py - y) * (py - y);
+  }
+
+  function handleCanvasClick(event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const geometry = getGeometry(state.shapeKey);
+    const projected = geometry.vertices.map(function (point) {
+      return project(rotatePoint(point, state.yaw, state.pitch));
+    });
+
+    const frontFaces = [];
+    const frontVertices = new Set();
+    const frontEdges = new Set();
+
+    if (state.showFaces) {
+      geometry.faces.forEach(function (face) {
+        const center = rotatePoint(face.center, state.yaw, state.pitch);
+        const normal = rotatePoint(face.normal, state.yaw, state.pitch);
+        const facing =
+          normal.x * -center.x +
+          normal.y * (CAMERA_DISTANCE - center.y) +
+          normal.z * -center.z;
+
+        if (facing > 0) {
+          frontFaces.push(face);
+          face.indices.forEach(function (index) {
+            frontVertices.add(index);
+          });
+          face.edgeKeys.forEach(function (key) {
+            frontEdges.add(key);
+          });
+        }
+      });
+    }
+
+    if (state.showVertices) {
+      const candidates = state.showFaces
+        ? frontVertices
+        : geometry.allIndices;
+      const limit = currentVertexRadius(false) + 4;
+      let best = limit * limit;
+      let hit = null;
+
+      candidates.forEach(function (index) {
+        const point = projected[index];
+        const dx = x - point.x;
+        const dy = y - point.y;
+        const distanceSquared = dx * dx + dy * dy;
+
+        if (distanceSquared <= best) {
+          best = distanceSquared;
+          hit = index;
+        }
+      });
+
+      if (hit !== null) {
+        setMark('vertices', hit);
+        return;
+      }
+    }
+
+    if (state.showEdges) {
+      const candidates = state.showFaces
+        ? frontEdges
+        : geometry.allEdgeKeys;
+      const limit = currentEdgeWidth(false) / 2 + 3;
+      let best = limit * limit;
+      let hit = null;
+
+      candidates.forEach(function (key) {
+        const edge = geometry.edgesByKey.get(key);
+        const a = projected[edge.a];
+        const b = projected[edge.b];
+        const distanceSquared =
+          distanceToSegmentSquared(x, y, a.x, a.y, b.x, b.y);
+
+        if (distanceSquared <= best) {
+          best = distanceSquared;
+          hit = key;
+        }
+      });
+
+      if (hit !== null) {
+        setMark('edges', hit);
+        return;
+      }
+    }
+
+    if (state.showFaces && state.faceOpacity > 0.01) {
+      for (let i = 0; i < frontFaces.length; i++) {
+        const face = frontFaces[i];
+        if (pointInPolygon(x, y, face.indices, projected)) {
+          setMark('faces', face.index);
+          return;
+        }
+      }
+    }
+  }
+
   function draw() {
     const geometry = getGeometry(state.shapeKey);
     const rotated = geometry.vertices.map(function (point) {
       return rotatePoint(point, state.yaw, state.pitch);
     });
     const projected = rotated.map(project);
+    const vertexRadius = currentVertexRadius(false);
+    const backVertexRadius = currentVertexRadius(true);
+    const edgeWidth = currentEdgeWidth(false);
+    const backEdgeWidth = currentEdgeWidth(true);
 
     const frontFaces = [];
     const backFaces = [];
@@ -338,10 +561,10 @@
         strokeSpokes(geometry, projected);
       }
       if (state.showEdges) {
-        strokeAllEdges(geometry, projected);
+        strokeAllEdges(geometry, projected, edgeWidth);
       }
       if (state.showVertices) {
-        fillAllVertices(projected, VERTEX_COLOR, VERTEX_RADIUS);
+        fillVertices(geometry.allIndices, projected, vertexRadius);
       }
       if (state.showAxes) {
         drawAxes();
@@ -364,14 +587,13 @@
       );
 
       if (state.showEdges) {
-        strokeEdgeKeys(backEdges, geometry, projected, BACK_EDGE_WIDTH);
+        strokeEdgeKeys(backEdges, geometry, projected, backEdgeWidth);
       }
       if (state.showVertices) {
         fillVertices(
           backVertices,
           projected,
-          VERTEX_COLOR,
-          BACK_VERTEX_RADIUS
+          backVertexRadius
         );
       }
       if (state.showSpokes) {
@@ -388,15 +610,14 @@
     }
 
     if (state.showEdges) {
-      strokeEdgeKeys(frontEdges, geometry, projected, EDGE_WIDTH);
+      strokeEdgeKeys(frontEdges, geometry, projected, edgeWidth);
     }
 
     if (state.showVertices) {
       fillVertices(
         frontVertices,
         projected,
-        VERTEX_COLOR,
-        VERTEX_RADIUS
+        vertexRadius
       );
     }
 
@@ -531,6 +752,10 @@
       return;
     }
 
+    if (state.shapeKey !== key) {
+      clearMarks();
+    }
+
     state.shapeKey = key;
     state.yaw = shape.view.yaw;
     state.pitch = shape.view.pitch;
@@ -571,6 +796,7 @@
     state.showVertices = toggles.vertices.checked;
     state.showSpokes = toggles.spokes.checked;
     state.showAxes = toggles.axes.checked;
+    state.showBallstick = toggles.ballstick.checked;
     state.faceOpacity = Number(faceOpacityInput.value) / 100;
 
     faceOpacityValue.textContent = faceOpacityInput.value + '%';
@@ -610,6 +836,13 @@
     });
   });
 
+  paletteButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.selectedMarkColor = button.getAttribute('data-mark-color');
+      updatePalette();
+    });
+  });
+
   faceOpacityInput.addEventListener('input', function () {
     syncToggles();
     requestDraw();
@@ -624,6 +857,9 @@
     state.pointerId = event.pointerId;
     state.lastX = event.clientX;
     state.lastY = event.clientY;
+    state.pointerDownX = event.clientX;
+    state.pointerDownY = event.clientY;
+    state.pointerMoved = false;
 
     canvas.setPointerCapture(event.pointerId);
     canvas.classList.add('is-dragging');
@@ -633,6 +869,14 @@
   canvas.addEventListener('pointermove', function (event) {
     if (!state.dragging || event.pointerId !== state.pointerId) {
       return;
+    }
+
+    if (!state.pointerMoved) {
+      const totalX = event.clientX - state.pointerDownX;
+      const totalY = event.clientY - state.pointerDownY;
+      if (totalX * totalX + totalY * totalY > 9) {
+        state.pointerMoved = true;
+      }
     }
 
     const dx = event.clientX - state.lastX;
@@ -664,11 +908,21 @@
     canvas.classList.remove('is-dragging');
   }
 
-  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointerup', function (event) {
+    if (
+      state.dragging &&
+      !state.pointerMoved &&
+      (event.pointerType !== 'mouse' || event.button === 0)
+    ) {
+      handleCanvasClick(event);
+    }
+    endDrag(event);
+  });
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('lostpointercapture', function () {
     state.dragging = false;
     state.pointerId = null;
+    state.pointerMoved = false;
     canvas.classList.remove('is-dragging');
   });
 
@@ -681,6 +935,7 @@
   populateCoordinationNumbers();
   populateArchimedeanShapes();
   resetCoordinationControls();
+  updatePalette();
   syncToggles();
   selectShape('tetrahedron');
   resize();
