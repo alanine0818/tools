@@ -3,107 +3,117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>多面体</title>
+  <title>点群 · 多面体速查表</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="page">
     <header class="page-header">
-      <h1>多面体</h1>
-      <p class="subtitle">正多面体、半正多面体与配位多面体</p>
+      <div class="header-text">
+        <h1>点群 · 多面体速查表</h1>
+        <p class="subtitle">点群判断流程与多面体三维模型</p>
+      </div>
+      <div class="view-switch" role="tablist" aria-label="切换内容">
+        <button class="view-tab" type="button" role="tab" id="view-tab-point-group" data-view="point-group" aria-selected="true" aria-controls="point-group-panel" tabindex="0">点群</button>
+        <button class="view-tab" type="button" role="tab" id="view-tab-polyhedra" data-view="polyhedra" aria-selected="false" aria-controls="polyhedra-panel" tabindex="-1">多面体</button>
+      </div>
     </header>
 
-    <nav class="shape-nav" aria-label="选择多面体">
-      <div class="nav-row">
-        <span class="nav-label">正多面体</span>
-        <div class="tab-list">
-          <button class="tab" type="button" data-shape="tetrahedron" aria-pressed="true" title="正四面体">正四面体</button>
-          <button class="tab" type="button" data-shape="cube" aria-pressed="false" title="正六面体（立方体）">正六面体</button>
-          <button class="tab" type="button" data-shape="octahedron" aria-pressed="false" title="正八面体">正八面体</button>
-          <button class="tab" type="button" data-shape="dodecahedron" aria-pressed="false" title="正十二面体">正十二面体</button>
-          <button class="tab" type="button" data-shape="icosahedron" aria-pressed="false" title="正二十面体">正二十面体</button>
-        </div>
-      </div>
-      <div class="nav-row archimedean-row">
-        <span class="nav-label">半正多面体</span>
-        <label class="select-field select-field-wide">
-          <span class="select-caption">构型</span>
-          <select id="archimedean-select" aria-label="选择阿基米德多面体"></select>
-        </label>
-      </div>
-      <div class="nav-row coordination-row">
-        <span class="nav-label">配位多面体</span>
-        <div class="coord-picker">
-          <label class="select-field">
-            <span class="select-caption">CN</span>
-            <select id="cn-select" aria-label="选择配位数"></select>
-          </label>
-          <label class="select-field select-field-wide">
-            <span class="select-caption">构型</span>
-            <select id="coordination-shape-select" aria-label="选择该配位数下的配位多面体"></select>
-          </label>
-        </div>
-      </div>
-    </nav>
+    <main class="content">
+      <section class="point-group-panel" id="point-group-panel" role="tabpanel" aria-labelledby="view-tab-point-group">
+        <figure class="point-group-figure">
+          <picture>
+            <source media="(orientation: portrait)" srcset="point_group_flowchart.svg">
+            <img class="flowchart-img" src="point_group_flowchart_landscape.svg" alt="分子点群判断流程：菱形为判断条件，圆形为点群">
+          </picture>
+        </figure>
+      </section>
 
-    <main class="article">
-      <figure class="figure">
-        <div class="canvas-frame">
-          <canvas id="polyhedron-canvas" aria-label="正四面体的三维模型，拖动可以旋转">您的浏览器不支持 Canvas。</canvas>
-        </div>
-        <figcaption>
-          <span id="shape-caption" aria-live="polite">正四面体</span>
-          <span class="drag-hint">拖动以旋转</span>
-        </figcaption>
-      </figure>
+      <section class="polyhedra-panel" id="polyhedra-panel" role="tabpanel" aria-labelledby="view-tab-polyhedra" hidden>
+        <nav class="shape-nav" aria-label="选择多面体">
+          <div class="nav-row">
+            <div class="nav-group platonic-row">
+              <label class="nav-label" for="platonic-select">正多面体</label>
+              <select id="platonic-select" class="nav-select nav-select-platonic" aria-label="选择正多面体"></select>
+            </div>
+            <div class="nav-group archimedean-row">
+              <label class="nav-label" for="archimedean-select">半正多面体</label>
+              <select id="archimedean-select" class="nav-select nav-select-wide" aria-label="选择阿基米德多面体"></select>
+            </div>
+            <div class="nav-group coordination-row">
+              <span class="nav-label">配位多面体</span>
+              <label class="select-field">
+                <span class="select-caption">配位数</span>
+                <select id="cn-select" aria-label="选择配位数"></select>
+              </label>
+              <label class="select-field select-field-wide">
+                <span class="select-caption">构型</span>
+                <select id="coordination-shape-select" aria-label="选择该配位数下的配位多面体"></select>
+              </label>
+            </div>
+          </div>
+        </nav>
 
-      <aside class="controls" aria-labelledby="display-heading">
-        <h2 id="display-heading">显示</h2>
-        <label class="control">
-          <input id="toggle-faces" type="checkbox" checked>
-          <span>面</span>
-        </label>
-        <div class="opacity-control">
-          <div class="opacity-head">
-            <label for="face-opacity">面不透明度</label>
-            <output id="face-opacity-value" for="face-opacity">75%</output>
-          </div>
-          <input id="face-opacity" type="range" min="0" max="100" step="1" value="75">
+        <div class="article">
+          <figure class="figure">
+            <div class="canvas-frame">
+              <canvas id="polyhedron-canvas" aria-label="正四面体的三维模型，拖动可以旋转">您的浏览器不支持 Canvas。</canvas>
+            </div>
+            <figcaption>
+              <span id="shape-caption" aria-live="polite">正四面体</span>
+              <span class="drag-hint">拖动以旋转</span>
+            </figcaption>
+          </figure>
+
+          <aside class="controls" aria-labelledby="display-heading">
+            <h2 id="display-heading">显示</h2>
+            <label class="control">
+              <input id="toggle-faces" type="checkbox" checked>
+              <span>面</span>
+            </label>
+            <div class="opacity-control">
+              <div class="opacity-head">
+                <label for="face-opacity">面不透明度</label>
+                <output id="face-opacity-value" for="face-opacity">75%</output>
+              </div>
+              <input id="face-opacity" type="range" min="0" max="100" step="1" value="75">
+            </div>
+            <label class="control">
+              <input id="toggle-edges" type="checkbox" checked>
+              <span>棱</span>
+            </label>
+            <label class="control">
+              <input id="toggle-vertices" type="checkbox" checked>
+              <span>顶点</span>
+            </label>
+            <label class="control">
+              <input id="toggle-spokes" type="checkbox">
+              <span>顶点到中心的连线</span>
+            </label>
+            <label class="control">
+              <input id="toggle-axes" type="checkbox">
+              <span>显示坐标轴</span>
+            </label>
+            <div class="ballstick-block">
+              <label class="control">
+                <input id="toggle-ballstick" type="checkbox">
+                <span>启用球棍模型</span>
+              </label>
+              <div class="palette-label">标记颜色</div>
+              <div class="palette" role="group" aria-label="标记颜色">
+                <button class="swatch swatch-none is-selected" type="button" data-mark-color="none" aria-label="无（默认颜色）" title="无（默认颜色）" aria-pressed="true">无</button>
+                <button class="swatch" type="button" data-mark-color="#d62728" style="--swatch:#d62728" aria-label="红" title="红" aria-pressed="false"></button>
+                <button class="swatch" type="button" data-mark-color="#ff7f0e" style="--swatch:#ff7f0e" aria-label="橙" title="橙" aria-pressed="false"></button>
+                <button class="swatch" type="button" data-mark-color="#e6b800" style="--swatch:#e6b800" aria-label="黄" title="黄" aria-pressed="false"></button>
+                <button class="swatch" type="button" data-mark-color="#2ca02c" style="--swatch:#2ca02c" aria-label="绿" aria-pressed="false"></button>
+                <button class="swatch" type="button" data-mark-color="#7ec8e3" style="--swatch:#7ec8e3" aria-label="浅蓝" aria-pressed="false"></button>
+                <button class="swatch" type="button" data-mark-color="#1f77b4" style="--swatch:#1f77b4" aria-label="蓝" aria-pressed="false"></button>
+                <button class="swatch" type="button" data-mark-color="#9467bd" style="--swatch:#9467bd" aria-label="紫" aria-pressed="false"></button>
+              </div>
+            </div>
+          </aside>
         </div>
-        <label class="control">
-          <input id="toggle-edges" type="checkbox" checked>
-          <span>棱</span>
-        </label>
-        <label class="control">
-          <input id="toggle-vertices" type="checkbox" checked>
-          <span>顶点</span>
-        </label>
-        <label class="control">
-          <input id="toggle-spokes" type="checkbox">
-          <span>顶点到中心的连线</span>
-        </label>
-        <label class="control">
-          <input id="toggle-axes" type="checkbox">
-          <span>显示坐标轴</span>
-        </label>
-        <div class="ballstick-block">
-          <label class="control">
-            <input id="toggle-ballstick" type="checkbox">
-            <span>启用球棍模型</span>
-          </label>
-          <div class="palette-label">标记颜色</div>
-          <div class="palette" role="group" aria-label="标记颜色">
-            <button class="swatch swatch-none is-selected" type="button" data-mark-color="none" aria-label="无（默认颜色）" title="无（默认颜色）" aria-pressed="true">无</button>
-            <button class="swatch" type="button" data-mark-color="#d62728" style="--swatch:#d62728" aria-label="红" title="红" aria-pressed="false"></button>
-            <button class="swatch" type="button" data-mark-color="#ff7f0e" style="--swatch:#ff7f0e" aria-label="橙" title="橙" aria-pressed="false"></button>
-            <button class="swatch" type="button" data-mark-color="#e6b800" style="--swatch:#e6b800" aria-label="黄" title="黄" aria-pressed="false"></button>
-            <button class="swatch" type="button" data-mark-color="#2ca02c" style="--swatch:#2ca02c" aria-label="绿" title="绿" aria-pressed="false"></button>
-            <button class="swatch" type="button" data-mark-color="#7ec8e3" style="--swatch:#7ec8e3" aria-label="浅蓝" title="浅蓝" aria-pressed="false"></button>
-            <button class="swatch" type="button" data-mark-color="#1f77b4" style="--swatch:#1f77b4" aria-label="蓝" title="蓝" aria-pressed="false"></button>
-            <button class="swatch" type="button" data-mark-color="#9467bd" style="--swatch:#9467bd" aria-label="紫" title="紫" aria-pressed="false"></button>
-          </div>
-        </div>
-      </aside>
+      </section>
     </main>
   </div>
 

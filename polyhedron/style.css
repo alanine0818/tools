@@ -34,8 +34,49 @@ body {
 }
 
 .page-header {
+  position: relative;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
+}
+
+.header-text {
+  padding-right: 7.5em;
+}
+
+.view-switch {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  display: flex;
+  gap: 2px;
+}
+
+.view-tab {
+  margin: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.view-tab:hover {
+  text-decoration: underline;
+}
+
+.view-tab[aria-selected="true"] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.view-tab:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 h1 {
@@ -61,79 +102,33 @@ h1 {
 .nav-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 18px;
-  padding: 7px 0;
-  border-top: 1px solid #eaecf0;
+  align-items: center;
+  gap: 8px 22px;
+  padding: 9px 0;
 }
 
-.nav-row:first-child {
-  border-top: 0;
+.nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.coordination-row {
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 
 .nav-label {
   flex: 0 0 auto;
-  min-width: 5.8em;
+  min-width: 5.2em;
   color: var(--muted);
   font-size: 0.75rem;
   letter-spacing: 0.05em;
-}
-
-.tab-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 2px;
-}
-
-.tab {
-  margin: 0 0 -1px;
-  padding: 4px 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--link);
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.tab:hover {
-  text-decoration: underline;
-}
-
-.tab[aria-pressed="true"] {
-  border-bottom-color: var(--text);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.tab:focus-visible,
-.control input:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-
-.coord-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-
-.select-field {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.select-caption {
-  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
+.nav-select,
 .select-field select {
   height: 30px;
   min-width: 4.4em;
@@ -149,31 +144,82 @@ h1 {
   cursor: pointer;
 }
 
+.nav-select-platonic {
+  min-width: 8.5em;
+}
+
+.nav-select-wide {
+  min-width: 13.5em;
+}
+
+.select-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.select-caption {
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .select-field-wide select {
   min-width: 11.5em;
 }
 
+.nav-select:hover,
 .select-field select:hover {
   border-color: var(--faint);
 }
 
+.nav-select:focus-visible,
 .select-field select:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 1px;
 }
 
-.coordination-row.is-active .select-field select {
+.platonic-row.is-active select,
+.coordination-row.is-active select,
+.archimedean-row.is-active select {
   border-color: var(--text);
   background: #fff;
 }
 
-.archimedean-row.is-active .select-field select {
-  border-color: var(--text);
-  background: #fff;
+.control input:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
-.archimedean-row .select-field-wide select {
-  min-width: 13.5em;
+[hidden] {
+  display: none !important;
+}
+
+.point-group-panel {
+  margin-top: 20px;
+}
+
+.point-group-figure {
+  margin: 0;
+}
+
+.flowchart-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* 横屏：按视口高度缩放整张流程图，保证一屏放下、不出现纵向滚动。
+   200px 用于预留页头、面板上边距和页面上下留白。 */
+@media (orientation: landscape) {
+  .flowchart-img {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 200px);
+    max-height: calc(100dvh - 200px);
+  }
 }
 
 .article {
@@ -352,21 +398,16 @@ figcaption {
   }
 
   .nav-row {
-    gap: 2px 0;
+    gap: 8px 18px;
+    padding: 8px 0;
   }
 
   .nav-label {
-    flex-basis: 100%;
-    min-width: 0;
-    padding-bottom: 1px;
+    min-width: 4.6em;
   }
 
-  .tab-list {
-    gap: 0;
-  }
-
-  .tab {
-    padding: 4px 7px;
+  .coordination-row {
+    gap: 6px 8px;
   }
 
   .article {
@@ -403,5 +444,17 @@ figcaption {
 
   .ballstick-block {
     flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .header-text {
+    padding-right: 0;
+  }
+
+  .view-switch {
+    position: static;
+    width: max-content;
+    margin: 8px 0 0 auto;
   }
 }
