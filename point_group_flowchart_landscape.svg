@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1570 1000" preserveAspectRatio="xMidYMid meet">
+<title>分子点群判断流程（横版）</title>
+<desc>菱形为判断条件，圆形为点群；高次轴与其余点群分列左右。</desc>
+<defs>
+  <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path class="head" d="M1 1 L9 5 L1 9 Z"/>
+  </marker>
+</defs>
+<style>
+    .dia { fill : #ffffff; stroke : #616a73; stroke-width : 1.3; stroke-linejoin : round }
+    .pt  { stroke-width : 1.4 }
+    .grp_hi { fill : #fcf3e0; stroke : #ccb277 }
+    .grp_d  { fill : #e9f0fa; stroke : #93aed2 }
+    .grp_c  { fill : #edf3ea; stroke : #9fb798 }
+    .edge { fill : none; stroke : #98a0a9; stroke-width : 1.25; marker-end : url(#arw) }
+    .head { fill : #98a0a9; stroke : none }
+
+    .tx, .gl, .lb, .lg, .it, .nm {
+        font-family : -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC','Source Han Sans SC','Microsoft YaHei',sans-serif;
+    }
+    .tx  { font-size : 20px; fill : #1f2328; text-anchor : middle }
+    .gl  { font-size : 24px; fill : #1f2328; text-anchor : middle }
+    .lb  { font-size : 14px; fill : #4d545c; text-anchor : middle;
+           stroke : #ffffff; stroke-width : 2.6; stroke-linejoin : round; paint-order : stroke }
+    .lg  { font-size : 10.5px; fill : #5b6169; text-anchor : start }
+
+    .it { font-family : Georgia,'Times New Roman','Songti SC',serif; font-style : italic }
+    .nm { font-family : Georgia,'Times New Roman','Songti SC',serif }
+    .sm { font-size : 62% }
+</style>
+<rect width="1570" height="1000" fill="#ffffff"/>
+
+<!-- 连线 -->
+<path class="edge" d="M 150 88 L 150 114"/>
+<path class="edge" d="M 262.5 50 L 770 50 L 770 114"/>
+<path class="edge" d="M 262.5 152 L 325 152"/>
+<path class="edge" d="M 475 152 L 540 152"/>
+<path class="edge" d="M 400 187 L 400 240 L 540 240"/>
+<path class="edge" d="M 150 190 L 150 290"/>
+<path class="edge" d="M 262.5 328 L 325 328"/>
+<path class="edge" d="M 475 328 L 540 328"/>
+<path class="edge" d="M 400 363 L 400 416 L 540 416"/>
+<path class="edge" d="M 150 366 L 150 466"/>
+<path class="edge" d="M 262.5 504 L 540 504"/>
+<path class="edge" d="M 150 542 L 150 554"/>
+<path class="edge" d="M 262.5 592 L 540 592"/>
+<path class="edge" d="M 150 630 L 150 680 L 540 680"/>
+<path class="edge" d="M 882.5 152 L 947.5 152"/>
+<path class="edge" d="M 770 190 L 770 730"/>
+<path class="edge" d="M 1172.5 152 L 1225 152"/>
+<path class="edge" d="M 1375 152 L 1450 152"/>
+<path class="edge" d="M 1300 187 L 1300 205"/>
+<path class="edge" d="M 1375 240 L 1450 240"/>
+<path class="edge" d="M 1300 275 L 1300 278 L 1412.5 278 L 1412.5 328 L 1450 328"/>
+<path class="edge" d="M 1060 190 L 1060 290"/>
+<path class="edge" d="M 1172.5 328 L 1260 328"/>
+<path class="edge" d="M 1172.5 416 L 1260 416"/>
+<path class="edge" d="M 1172.5 504 L 1225 504"/>
+<path class="edge" d="M 1375 504 L 1450 504"/>
+<path class="edge" d="M 1300 539 L 1300 592 L 1450 592"/>
+<path class="edge" d="M 1060 366 L 1060 378"/>
+<path class="edge" d="M 1060 454 L 1060 466"/>
+<path class="edge" d="M 1060 542 L 1060 680 L 1260 680"/>
+<path class="edge" d="M 882.5 856 L 1260 856"/>
+<path class="edge" d="M 770 806 L 770 818"/>
+<path class="edge" d="M 882.5 768 L 1260 768"/>
+<path class="edge" d="M 770 894 L 770 944 L 1260 944"/>
+
+<!-- 判断框 -->
+<polygon class="dia" points="150,12 262.5,50 150,88 37.5,50"/>
+<text class="tx" x="150" y="55.2">多个高次轴？</text>
+
+<polygon class="dia" points="150,114 262.5,152 150,190 37.5,152"/>
+<text class="tx" x="150" y="157.2">6<tspan class="it">C</tspan><tspan class="sm nm" dy="3.3">5</tspan><tspan dy="-3.3"> ？</tspan></text>
+
+<polygon class="dia" points="400,117 475,152 400,187 325,152"/>
+<text class="tx" x="400" y="157.2">有 <tspan class="it">σ</tspan> 镜面？</text>
+
+<polygon class="dia" points="150,290 262.5,328 150,366 37.5,328"/>
+<text class="tx" x="150" y="333.2">3<tspan class="it">C</tspan><tspan class="sm nm" dy="3.3">4</tspan><tspan dy="-3.3"> ？</tspan></text>
+
+<polygon class="dia" points="400,293 475,328 400,363 325,328"/>
+<text class="tx" x="400" y="333.2">有 <tspan class="it">σ</tspan><tspan class="sm it">h</tspan> 镜面？</text>
+
+<polygon class="dia" points="150,466 262.5,504 150,542 37.5,504"/>
+<text class="tx" x="150" y="509.2">有 <tspan class="it">σ</tspan><tspan class="sm it">h</tspan> 镜面？</text>
+
+<polygon class="dia" points="150,554 262.5,592 150,630 37.5,592"/>
+<text class="tx" x="150" y="597.2">有 <tspan class="it">σ</tspan><tspan class="sm it">d</tspan> 镜面？</text>
+
+<polygon class="dia" points="770,114 882.5,152 770,190 657.5,152"/>
+<text class="tx" x="770" y="157.2">有 <tspan class="it">C</tspan><tspan class="sm it">n</tspan> 轴？</text>
+
+<polygon class="dia" points="1060,114 1172.5,152 1060,190 947.5,152"/>
+<text class="tx" x="1060" y="157.2"><tspan class="it">n</tspan><tspan class="it">C</tspan><tspan class="sm nm" dy="3.3">2</tspan><tspan dy="-3.3"> ⊥ </tspan><tspan class="it">C</tspan><tspan class="sm it" dy="3.3">n</tspan><tspan dy="-3.3"> ？</tspan></text>
+
+<polygon class="dia" points="1300,117 1375,152 1300,187 1225,152"/>
+<text class="tx" x="1300" y="157.2">有 <tspan class="it">σ</tspan><tspan class="sm it">h</tspan> 镜面？</text>
+
+<polygon class="dia" points="1300,205 1375,240 1300,275 1225,240"/>
+<text class="tx" x="1300" y="245.2">有 <tspan class="it">σ</tspan><tspan class="sm it">d</tspan> 镜面？</text>
+
+<polygon class="dia" points="1060,290 1172.5,328 1060,366 947.5,328"/>
+<text class="tx" x="1060" y="333.2">有 <tspan class="it">σ</tspan><tspan class="sm it">h</tspan> 镜面？</text>
+
+<polygon class="dia" points="1060,466 1172.5,504 1060,542 947.5,504"/>
+<text class="tx" x="1060" y="509.2">有 <tspan class="it">I</tspan><tspan class="sm it">n</tspan> 反轴？</text>
+
+<polygon class="dia" points="1060,378 1172.5,416 1060,454 947.5,416"/>
+<text class="tx" x="1060" y="421.2">有 <tspan class="it">σ</tspan><tspan class="sm it">v</tspan> 镜面？</text>
+
+<polygon class="dia" points="770,730 882.5,768 770,806 657.5,768"/>
+<text class="tx" x="770" y="773.2">有 <tspan class="it">σ</tspan> 镜面？</text>
+
+<polygon class="dia" points="770,818 882.5,856 770,894 657.5,856"/>
+<text class="tx" x="770" y="861.2">有 <tspan class="it">i</tspan>？</text>
+
+<!-- 点群 -->
+<circle class="pt grp_hi" cx="580" cy="152" r="40"/>
+<text class="gl" x="580" y="159"><tspan class="it">I</tspan><tspan class="sm it" dy="4.4">h</tspan></text>
+
+<circle class="pt grp_hi" cx="580" cy="240" r="40"/>
+<text class="gl" x="580" y="247"><tspan class="it">I</tspan></text>
+
+<circle class="pt grp_hi" cx="580" cy="328" r="40"/>
+<text class="gl" x="580" y="335"><tspan class="it">O</tspan><tspan class="sm it" dy="4.4">h</tspan></text>
+
+<circle class="pt grp_hi" cx="580" cy="416" r="40"/>
+<text class="gl" x="580" y="423"><tspan class="it">O</tspan></text>
+
+<circle class="pt grp_hi" cx="580" cy="504" r="40"/>
+<text class="gl" x="580" y="511"><tspan class="it">T</tspan><tspan class="sm it" dy="4.4">h</tspan></text>
+
+<circle class="pt grp_hi" cx="580" cy="592" r="40"/>
+<text class="gl" x="580" y="599"><tspan class="it">T</tspan><tspan class="sm it" dy="4.4">d</tspan></text>
+
+<circle class="pt grp_hi" cx="580" cy="680" r="40"/>
+<text class="gl" x="580" y="687"><tspan class="it">T</tspan></text>
+
+<circle class="pt grp_d" cx="1490" cy="152" r="40"/>
+<text class="gl" x="1490" y="159"><tspan class="it">D</tspan><tspan class="sm it" dy="4.4">nh</tspan></text>
+
+<circle class="pt grp_d" cx="1490" cy="240" r="40"/>
+<text class="gl" x="1490" y="247"><tspan class="it">D</tspan><tspan class="sm it" dy="4.4">nd</tspan></text>
+
+<circle class="pt grp_d" cx="1490" cy="328" r="40"/>
+<text class="gl" x="1490" y="335"><tspan class="it">D</tspan><tspan class="sm it" dy="4.4">n</tspan></text>
+
+<polygon class="dia" points="1300,469 1375,504 1300,539 1225,504"/>
+<text class="tx" x="1300" y="509.5"><tspan class="it">n</tspan> = 4<tspan class="it">k</tspan>？</text>
+
+<circle class="pt grp_c" cx="1300" cy="328" r="40"/>
+<text class="gl" x="1300" y="335"><tspan class="it">C</tspan><tspan class="sm it" dy="4.4">nh</tspan></text>
+
+<circle class="pt grp_c" cx="1300" cy="416" r="40"/>
+<text class="gl" x="1300" y="423"><tspan class="it">C</tspan><tspan class="sm it" dy="4.4">nv</tspan></text>
+
+<circle class="pt grp_c" cx="1490" cy="504" r="40"/>
+<text class="gl" x="1490" y="511"><tspan class="it">S</tspan><tspan class="sm it" dy="4.4">n</tspan></text>
+
+<circle class="pt grp_c" cx="1490" cy="592" r="40"/>
+<text class="gl" x="1490" y="599"><tspan class="it">C</tspan><tspan class="sm it" dy="4.4">n/2</tspan><tspan class="it" dx="1" dy="-4.4">i</tspan></text>
+
+<circle class="pt grp_c" cx="1300" cy="680" r="40"/>
+<text class="gl" x="1300" y="687"><tspan class="it">C</tspan><tspan class="sm it" dy="4.4">n</tspan></text>
+
+<circle class="pt grp_c" cx="1300" cy="768" r="40"/>
+<text class="gl" x="1300" y="775"><tspan class="it">C</tspan><tspan class="sm it" dy="4.4">s</tspan></text>
+
+<circle class="pt grp_c" cx="1300" cy="856" r="40"/>
+<text class="gl" x="1300" y="863"><tspan class="it">C</tspan><tspan class="sm it" dy="4.4">i</tspan></text>
+
+<circle class="pt grp_c" cx="1300" cy="944" r="40"/>
+<text class="gl" x="1300" y="951"><tspan class="it">C</tspan><tspan class="sm nm" dy="4.4">1</tspan></text>
+
+<!-- 分支标签 -->
+<text class="lb" x="162" y="101">是</text>
+<text class="lb" x="278.5" y="42">否</text>
+<text class="lb" x="293.8" y="144">是</text>
+<text class="lb" x="507.5" y="144">是</text>
+<text class="lb" x="411" y="217.1">否</text>
+<text class="lb" x="161" y="243.6">否</text>
+<text class="lb" x="293.8" y="320">是</text>
+<text class="lb" x="507.5" y="320">是</text>
+<text class="lb" x="411" y="393.1">否</text>
+<text class="lb" x="161" y="419.6">否</text>
+<text class="lb" x="288.5" y="495">是</text>
+<text class="lb" x="161" y="551.6">否</text>
+<text class="lb" x="288.5" y="583">是</text>
+<text class="lb" x="161" y="658.6">否</text>
+<text class="lb" x="915" y="144">是</text>
+<text class="lb" x="781" y="212">否</text>
+<text class="lb" x="1198.8" y="144">是</text>
+<text class="lb" x="1412.5" y="144">是</text>
+<text class="lb" x="1311" y="199.6">否</text>
+<text class="lb" x="1412.5" y="232">是</text>
+<text class="lb" x="1378.5" y="269">否</text>
+<text class="lb" x="1071" y="243.6">否</text>
+<text class="lb" x="1216.2" y="320">是</text>
+<text class="lb" x="1216.2" y="496">是</text>
+<text class="lb" x="1071" y="376">否</text>
+<text class="lb" x="1216.2" y="408">是</text>
+<text class="lb" x="1071" y="460">否</text>
+<text class="lb" x="1412.5" y="496">是</text>
+<text class="lb" x="1311" y="566">否</text>
+<text class="lb" x="1071" y="600">否</text>
+<text class="lb" x="908.5" y="848">是</text>
+<text class="lb" x="781" y="815.6">否</text>
+<text class="lb" x="908.5" y="760">是</text>
+<text class="lb" x="781" y="922.6">否</text>
+
+<!-- 图例 -->
+<circle class="pt grp_hi" cx="60" cy="971.8" r="5.5"/>
+<text class="lg" x="71" y="975">高次轴群</text>
+<circle class="pt grp_d" cx="139.4" cy="971.8" r="5.5"/>
+<text class="lg" x="150.4" y="975">D 群</text>
+<circle class="pt grp_c" cx="207.2" cy="971.8" r="5.5"/>
+<text class="lg" x="218.2" y="975">C / S 群</text>
+</svg>
