@@ -36,9 +36,6 @@
   const paletteButtons = Array.prototype.slice.call(
     document.querySelectorAll('.swatch[data-mark-color]')
   );
-  const viewTabs = Array.prototype.slice.call(
-    document.querySelectorAll('.view-tab[data-view]')
-  );
 
   const toggles = {
     faces: document.getElementById('toggle-faces'),
@@ -48,13 +45,6 @@
     axes: document.getElementById('toggle-axes'),
     ballstick: document.getElementById('toggle-ballstick')
   };
-
-  const VIEWS = ['point-group', 'polyhedra'];
-  const viewPanels = {
-    'point-group': document.getElementById('point-group-panel'),
-    polyhedra: document.getElementById('polyhedra-panel')
-  };
-  let activeView = 'point-group';
 
   const TAU = Math.PI * 2;
   const CAMERA_DISTANCE = 6.0;
@@ -666,35 +656,6 @@
     resizeFrame = window.requestAnimationFrame(resize);
   }
 
-  function setView(view, focusTab) {
-    if (VIEWS.indexOf(view) === -1) {
-      return;
-    }
-
-    activeView = view;
-
-    viewTabs.forEach(function (tab) {
-      const active = tab.getAttribute('data-view') === view;
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.tabIndex = active ? 0 : -1;
-
-      if (active && focusTab) {
-        tab.focus();
-      }
-    });
-
-    VIEWS.forEach(function (key) {
-      const panel = viewPanels[key];
-      if (panel) {
-        panel.hidden = key !== view;
-      }
-    });
-
-    if (view === 'polyhedra') {
-      scheduleResize();
-    }
-  }
-
   function addPlaceholder(select, text) {
     const option = document.createElement('option');
     option.value = '';
@@ -856,34 +817,6 @@
     opacityControl.classList.toggle('is-disabled', faceOpacityInput.disabled);
   }
 
-  viewTabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      setView(tab.getAttribute('data-view'));
-    });
-
-    tab.addEventListener('keydown', function (event) {
-      const index = VIEWS.indexOf(activeView);
-      let next = null;
-
-      if (event.key === 'ArrowRight') {
-        next = (index + 1) % VIEWS.length;
-      } else if (event.key === 'ArrowLeft') {
-        next = (index - 1 + VIEWS.length) % VIEWS.length;
-      } else if (event.key === 'Home') {
-        next = 0;
-      } else if (event.key === 'End') {
-        next = VIEWS.length - 1;
-      }
-
-      if (next === null) {
-        return;
-      }
-
-      event.preventDefault();
-      setView(VIEWS[next], true);
-    });
-  });
-
   platonicSelect.addEventListener('change', function () {
     if (platonicSelect.value) {
       selectShape(platonicSelect.value);
@@ -1019,6 +952,5 @@
   updatePalette();
   syncToggles();
   selectShape('tetrahedron');
-  setView('point-group');
   resize();
 }());

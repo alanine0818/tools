@@ -39,46 +39,6 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
-.header-text {
-  padding-right: 7.5em;
-}
-
-.view-switch {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  display: flex;
-  gap: 2px;
-}
-
-.view-tab {
-  margin: 0;
-  padding: 4px 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--link);
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.view-tab:hover {
-  text-decoration: underline;
-}
-
-.view-tab[aria-selected="true"] {
-  border-bottom-color: var(--text);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.view-tab:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-
 h1 {
   margin: 0;
   font-family: "Linux Libertine", Georgia, "Times New Roman", "Songti SC",
@@ -194,32 +154,6 @@ h1 {
 
 [hidden] {
   display: none !important;
-}
-
-.point-group-panel {
-  margin-top: 20px;
-}
-
-.point-group-figure {
-  margin: 0;
-}
-
-.flowchart-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0 auto;
-}
-
-/* 横屏：按视口高度缩放整张流程图，保证一屏放下、不出现纵向滚动。
-   200px 用于预留页头、面板上边距和页面上下留白。 */
-@media (orientation: landscape) {
-  .flowchart-img {
-    width: auto;
-    max-width: 100%;
-    max-height: calc(100vh - 200px);
-    max-height: calc(100dvh - 200px);
-  }
 }
 
 .article {
@@ -444,17 +378,5 @@ figcaption {
 
   .ballstick-block {
     flex: 1 1 100%;
-  }
-}
-
-@media (max-width: 600px) {
-  .header-text {
-    padding-right: 0;
-  }
-
-  .view-switch {
-    position: static;
-    width: max-content;
-    margin: 8px 0 0 auto;
   }
 }

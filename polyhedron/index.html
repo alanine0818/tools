@@ -3,33 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>点群 · 多面体速查表</title>
+  <title>多面体渲染器</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="page">
     <header class="page-header">
       <div class="header-text">
-        <h1>点群 · 多面体速查表</h1>
-        <p class="subtitle">点群判断流程与多面体三维模型</p>
-      </div>
-      <div class="view-switch" role="tablist" aria-label="切换内容">
-        <button class="view-tab" type="button" role="tab" id="view-tab-point-group" data-view="point-group" aria-selected="true" aria-controls="point-group-panel" tabindex="0">点群</button>
-        <button class="view-tab" type="button" role="tab" id="view-tab-polyhedra" data-view="polyhedra" aria-selected="false" aria-controls="polyhedra-panel" tabindex="-1">多面体</button>
+        <h1>多面体渲染器</h1>
+        <p class="subtitle">查看并标记正多面体、阿基米德多面体和配位多面体的三维模型</p>
       </div>
     </header>
 
     <main class="content">
-      <section class="point-group-panel" id="point-group-panel" role="tabpanel" aria-labelledby="view-tab-point-group">
-        <figure class="point-group-figure">
-          <picture>
-            <source media="(orientation: portrait)" srcset="point_group_flowchart.svg">
-            <img class="flowchart-img" src="point_group_flowchart_landscape.svg" alt="分子点群判断流程：菱形为判断条件，圆形为点群">
-          </picture>
-        </figure>
-      </section>
-
-      <section class="polyhedra-panel" id="polyhedra-panel" role="tabpanel" aria-labelledby="view-tab-polyhedra" hidden>
+      <section class="polyhedra-panel" id="polyhedra-panel">
         <nav class="shape-nav" aria-label="选择多面体">
           <div class="nav-row">
             <div class="nav-group platonic-row">
