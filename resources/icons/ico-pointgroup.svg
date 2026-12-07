@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">
+<style>
+    .pt  { stroke-width : 1.4 }
+    .grp_hi { fill : #fcf3e0; stroke : #ccb277 }
+
+    .gl {
+        font-family : -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC','Source Han Sans SC','Microsoft YaHei',sans-serif;
+    }
+    .gl  { font-size : 24px; fill : #1f2328; text-anchor : middle }
+
+    .it { font-family : Georgia,'Times New Roman','Songti SC',serif; font-style : italic }
+    .sm { font-size : 62% }
+</style>
+<circle class="pt grp_hi" cx="40" cy="40" r="36"/>
+<text class="gl" x="40" y="46.6"><tspan class="it">T</tspan><tspan class="sm it" dy="4.18">d</tspan></text>
+</svg>

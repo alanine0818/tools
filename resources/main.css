@@ -1,0 +1,249 @@
+/* ==========================================================================
+   全站通用样式：配色、排版、页面框架与卡片式导航
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* 浅色主题（维基百科 Vector 风格） */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --panel: #f8f9fa;
+
+  --text: #202122;
+  --muted: #54595d;
+  --faint: #72777d;
+  --link: #3366cc;
+
+  --border: #a2a9b1;
+  --border-light: #c8ccd1;
+}
+
+/* 深色模式：跟随系统设置自动切换。
+   多面体的 canvas 渲染窗口固定为浅色，不受此处影响，见 polyhedron/style.css。 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181c;
+    --surface: #1f2226;
+    --panel: #23262b;
+
+    --text: #eaecf0;
+    --muted: #a2a9b1;
+    --faint: #8a9199;
+    --link: #7aa7ff;
+
+    --border: #54595d;
+    --border-light: #3b4046;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+    "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 30px 28px 64px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-text {
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Linux Libertine", Georgia, "Times New Roman", "Songti SC",
+    "SimSun", serif;
+  font-size: 2.35rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* 子页面左上角的返回箭头 */
+.back-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 3px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.back-link:hover {
+  border-color: var(--link);
+  background: var(--surface);
+  color: var(--link);
+  text-decoration: none;
+}
+
+.back-link:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.back-link svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   首页：矩形卡片导航
+   横屏一排 6 个，竖屏一排 2 个
+   ========================================================================== */
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+@media (orientation: portrait) {
+  .tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.tool-card:not(.tool-card-placeholder):hover {
+  border-color: var(--link);
+}
+
+.tool-card:not(.tool-card-placeholder):hover .tool-card-media {
+  background: var(--bg);
+}
+
+/* 图片位 */
+.tool-card-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 2px 2px 0 0;
+  background: var(--panel);
+}
+
+.tool-card-media img {
+  width: clamp(56px, 46%, 140px);
+  max-width: 100%;
+  height: auto;
+}
+
+/* 链接位：蓝色粗体标题 */
+.tool-card-title {
+  margin: 12px 12px 6px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.tool-card-title a {
+  font-weight: 700;
+}
+
+/* 让整张卡片成为标题链接的点击区域，同时只保留一个链接 */
+.tool-card-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+}
+
+.tool-card-title a:focus-visible {
+  outline: none;
+}
+
+.tool-card-title a:focus-visible::after {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* 描述位 */
+.tool-card-desc {
+  flex: 1;
+  margin: 0 12px 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* 未完成工具：外框虚线 */
+.tool-card-placeholder {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border: 2px dashed var(--border);
+  background: transparent;
+  color: var(--faint);
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 20px 16px 40px;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+}

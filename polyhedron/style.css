@@ -1,59 +1,7 @@
-:root {
-  --text: #202122;
-  --muted: #54595d;
-  --faint: #72777d;
-  --link: #3366cc;
-  --border: #a2a9b1;
-  --border-light: #c8ccd1;
-  --panel: #f8f9fa;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  background: #fff;
-}
-
-body {
-  margin: 0;
-  background: #fff;
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
-    "Source Han Sans SC", "Microsoft YaHei", sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-
-.page {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 30px 28px 64px;
-}
-
-.page-header {
-  position: relative;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-}
-
-h1 {
-  margin: 0;
-  font-family: "Linux Libertine", Georgia, "Times New Roman", "Songti SC",
-    "SimSun", serif;
-  font-size: 2.35rem;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-}
-
-.subtitle {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
+/* ==========================================================================
+   多面体渲染器页面专属样式
+   全站配色、排版与页面框架见 ../resources/main.css
+   ========================================================================== */
 
 .shape-nav {
   border-bottom: 1px solid var(--border);
@@ -144,16 +92,12 @@ h1 {
 .coordination-row.is-active select,
 .archimedean-row.is-active select {
   border-color: var(--text);
-  background: #fff;
+  background: var(--surface);
 }
 
 .control input:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
-}
-
-[hidden] {
-  display: none !important;
 }
 
 .article {
@@ -169,6 +113,7 @@ h1 {
   margin: 0;
 }
 
+/* 渲染窗口固定为浅色，深色模式下也不随页面主题变化 */
 .canvas-frame {
   height: clamp(330px, 56vh, 590px);
   overflow: hidden;
@@ -289,14 +234,15 @@ figcaption {
   margin-left: 23px;
 }
 
+/* 色板始终绘制在浅色画布旁，边框与文字色固定，避免深色主题下失去对比 */
 .swatch {
   width: 19px;
   height: 19px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid #a2a9b1;
   border-radius: 50%;
   background: var(--swatch, #fff);
-  color: var(--muted);
+  color: #54595d;
   font: inherit;
   font-size: 9px;
   line-height: 17px;
@@ -305,7 +251,7 @@ figcaption {
 }
 
 .swatch:hover {
-  border-color: var(--text);
+  border-color: #202122;
 }
 
 .swatch.is-selected {
@@ -323,14 +269,6 @@ figcaption {
 }
 
 @media (max-width: 760px) {
-  .page {
-    padding: 20px 16px 40px;
-  }
-
-  h1 {
-    font-size: 1.9rem;
-  }
-
   .nav-row {
     gap: 8px 18px;
     padding: 8px 0;
