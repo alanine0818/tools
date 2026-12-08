@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>点群速查表</title>
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    picture,
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    img {
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <picture>
+    <source media="(orientation: landscape)" srcset="point_group_flowchart_landscape.svg">
+    <img src="point_group_flowchart.svg" alt="分子点群判断流程图">
+  </picture>
+</body>
+</html>

@@ -72,9 +72,7 @@ a:hover {
 }
 
 .page-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  position: relative;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
@@ -97,37 +95,6 @@ h1 {
   margin: 2px 0 0;
   color: var(--muted);
   font-size: 0.875rem;
-}
-
-/* 子页面左上角的返回箭头 */
-.back-link {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin-top: 3px;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  background: var(--panel);
-  color: var(--muted);
-}
-
-.back-link:hover {
-  border-color: var(--link);
-  background: var(--surface);
-  color: var(--link);
-  text-decoration: none;
-}
-
-.back-link:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-
-.back-link svg {
-  display: block;
 }
 
 [hidden] {
