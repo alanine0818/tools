@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">
+<style>
+    .letter {
+        font-family : Georgia, 'Times New Roman', 'Songti SC', serif;
+        font-style : italic;
+        font-size : 54px;
+        fill : #1f2328;
+        text-anchor : middle;
+    }
+</style>
+<text class="letter" x="40" y="57">p</text>
+</svg>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>质数检查器</title>
+  <link rel="stylesheet" href="../resources/main.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page prime-page">
+    <header class="page-header">
+      <div class="header-text">
+        <h1>质数检查器</h1>
+        <p class="subtitle">输入不超过 50 位的整数，分解质因数并计算欧拉函数 φ(n)</p>
+      </div>
+    </header>
+
+    <main class="prime-main">
+      <section class="prime-panel input-panel" aria-label="输入整数并选择算法">
+        <form id="factor-form" novalidate>
+          <div class="input-row">
+            <div class="field field-grow">
+              <label class="field-label" for="number-input">整数（最多 50 位）</label>
+              <input id="number-input" type="text" inputmode="numeric" autocomplete="off"
+                     spellcheck="false" placeholder="例如 360">
+            </div>
+            <div class="field field-method">
+              <label class="field-label" for="method-select">算法</label>
+              <select id="method-select">
+                <option value="auto">自动（推荐）</option>
+                <option value="trial">朴素试除法</option>
+                <option value="fermat">费马法</option>
+                <option value="rho">波拉德 ρ 法</option>
+                <option value="ecm">椭圆曲线法（ECM）</option>
+                <option value="squfof">SQUFOF</option>
+              </select>
+            </div>
+            <button type="submit" class="button button-primary" id="factor-button">分解</button>
+            <button type="button" class="button button-secondary" id="cancel-button" hidden>取消</button>
+          </div>
+
+          <div class="input-meta">
+            <span id="digit-count" class="digit-count">0 / 50 位</span>
+            <span class="example-group">
+              示例：
+              <button type="button" class="example" data-value="360">360</button>
+              <button type="button" class="example" data-value="91">91</button>
+              <button type="button" class="example" data-value="600851475143">600851475143</button>
+              <button type="button" class="example" data-value="97">97（质数）</button>
+              <button type="button" class="example" data-value="79213032278574045427031186125882838816156141197931">50 位质数</button>
+            </span>
+          </div>
+
+          <p class="method-hint" id="method-hint"></p>
+          <p class="input-note">所有算法都会先除去 1000 以内的小质数；单次计算最长 20 秒。遇到大质数的乘积可能超时。</p>
+          <p class="input-error" id="input-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="prime-panel" aria-labelledby="factor-heading">
+        <div class="panel-head">
+          <h2 id="factor-heading">质因数分解</h2>
+          <span class="badge" id="number-badge" hidden></span>
+        </div>
+        <p class="status-line" id="factor-status">输入整数后点击“分解”。</p>
+        <div class="factor-body" id="factor-result" hidden></div>
+      </section>
+
+      <section class="prime-panel" aria-labelledby="phi-heading">
+        <div class="panel-head">
+          <h2 id="phi-heading">欧拉函数 φ(n)</h2>
+        </div>
+        <p class="status-line" id="phi-status">—</p>
+        <div class="phi-body" id="phi-result" hidden></div>
+      </section>
+    </main>
+
+    <p class="visually-hidden" id="live-announcer" aria-live="polite"></p>
+
+    <noscript>
+      <p class="prime-panel">这个工具需要启用 JavaScript 才能运行。</p>
+    </noscript>
+  </div>
+
+  <script src="factor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
